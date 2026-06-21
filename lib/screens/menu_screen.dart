@@ -103,7 +103,7 @@ class _MenuScreenState extends State<MenuScreen> {
               Navigator.pop(context);
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF5A0E1A),
+              backgroundColor: const Color(0xFFD81B60),
               foregroundColor: Colors.white,
             ),
             child: const Text('Save'),
@@ -118,7 +118,7 @@ class _MenuScreenState extends State<MenuScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Your order cart is empty!'),
-          backgroundColor: Color(0xFF8B2635),
+          backgroundColor: Color(0xFFE11D48),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -168,7 +168,7 @@ class _MenuScreenState extends State<MenuScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Sent ${newOrderItems.length} items to the kitchen!'),
-        backgroundColor: const Color(0xFF5A0E1A),
+        backgroundColor: const Color(0xFFD81B60),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -269,7 +269,7 @@ class _MenuScreenState extends State<MenuScreen> {
         color: Colors.white,
         border: Border(
           bottom: BorderSide(
-            color: Color(0xFFF2D6D9),
+            color: Color(0xFFFDE8E9),
             width: 1.0,
           ),
         ),
@@ -278,18 +278,18 @@ class _MenuScreenState extends State<MenuScreen> {
         children: [
           IconButton(
             onPressed: () => Navigator.pop(context),
-            icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFF5A0E1A)),
+            icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFFD81B60)),
           ),
           const Icon(
             Icons.restaurant,
-            color: Color(0xFF5A0E1A),
+            color: Color(0xFFD81B60),
             size: 20,
           ),
           const SizedBox(width: 8),
           const Text(
-            'HamroFood',
+            'GharSacho',
             style: TextStyle(
-              color: Color(0xFF5A0E1A),
+              color: Color(0xFFD81B60),
               fontSize: 18,
               fontWeight: FontWeight.w900,
             ),
@@ -322,13 +322,13 @@ class _MenuScreenState extends State<MenuScreen> {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF0F1),
+        color: const Color(0xFFFDE8E9),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5B3B7), width: 1.0),
+        border: Border.all(color: const Color(0xFFFCA5A5), width: 1.0),
       ),
       child: Row(
         children: [
-          const Icon(Icons.search_rounded, color: Color(0xFF8B2635), size: 20),
+          const Icon(Icons.search_rounded, color: Color(0xFFE11D48), size: 20),
           const SizedBox(width: 8),
           Expanded(
             child: TextField(
@@ -341,12 +341,12 @@ class _MenuScreenState extends State<MenuScreen> {
               decoration: const InputDecoration(
                 border: InputBorder.none,
                 hintText: 'Search menu items...',
-                hintStyle: TextStyle(color: Color(0xFFC08A8E), fontSize: 14),
+                hintStyle: TextStyle(color: Color(0xFFE5B3B7), fontSize: 14),
                 isDense: true,
                 contentPadding: EdgeInsets.symmetric(vertical: 12),
               ),
               style: const TextStyle(
-                color: Color(0xFF5A0E1A),
+                color: Color(0xFFD81B60),
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
               ),
@@ -383,14 +383,14 @@ class _MenuScreenState extends State<MenuScreen> {
               duration: const Duration(milliseconds: 150),
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
               decoration: BoxDecoration(
-                color: isSelected ? const Color(0xFF5A0E1A) : const Color(0xFFFFF0F1),
+                color: isSelected ? const Color(0xFFD81B60) : const Color(0xFFFDE8E9),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Center(
                 child: Text(
                   cat,
                   style: TextStyle(
-                    color: isSelected ? Colors.white : const Color(0xFF5A0E1A),
+                    color: isSelected ? Colors.white : const Color(0xFFD81B60),
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
                   ),
@@ -414,16 +414,16 @@ class _MenuScreenState extends State<MenuScreen> {
         textColor = const Color(0xFF1B8755);
         tagLabel = 'Available';
       } else if (item.tag == 'Best Seller') {
-        tagColor = const Color(0xFFFFF0F1);
-        textColor = const Color(0xFF8B2635);
+        tagColor = const Color(0xFFFDE8E9);
+        textColor = const Color(0xFFE11D48);
         tagLabel = 'Best Seller';
       } else if (item.tag == 'Out of Stock') {
         tagColor = const Color(0xFFECE6E7);
         textColor = const Color(0xFF6E5D60);
         tagLabel = 'Out of Stock';
       } else {
-        tagColor = const Color(0xFFFFF0F1);
-        textColor = const Color(0xFF8B2635);
+        tagColor = const Color(0xFFFDE8E9);
+        textColor = const Color(0xFFE11D48);
         tagLabel = item.tag!;
       }
     }
@@ -518,7 +518,7 @@ class _MenuScreenState extends State<MenuScreen> {
                       Text(
                         '\$${item.price.toStringAsFixed(2)}',
                         style: const TextStyle(
-                          color: Color(0xFF8B2635),
+                          color: Color(0xFFE11D48),
                           fontWeight: FontWeight.bold,
                           fontSize: 15,
                         ),
@@ -585,14 +585,14 @@ class _MenuScreenState extends State<MenuScreen> {
                                 Icon(
                                   Icons.block_flipped,
                                   size: 14,
-                                  color: const Color(0xFF5A0E1A).withOpacity(0.3),
+                                  color: const Color(0xFFD81B60).withOpacity(0.3),
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
                                   'Unavailable',
                                   style: TextStyle(
                                     color:
-                                        const Color(0xFF5A0E1A).withOpacity(0.3),
+                                        const Color(0xFFD81B60).withOpacity(0.3),
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -674,7 +674,7 @@ class _MenuScreenState extends State<MenuScreen> {
                           width: 38,
                           height: 38,
                           decoration: const BoxDecoration(
-                            color: Color(0xFF5A0E1A),
+                            color: Color(0xFFD81B60),
                             shape: BoxShape.circle,
                           ),
                           child: Stack(
@@ -693,7 +693,7 @@ class _MenuScreenState extends State<MenuScreen> {
                                     width: 12,
                                     height: 12,
                                     decoration: const BoxDecoration(
-                                      color: Color(0xFF8B2635),
+                                      color: Color(0xFFE11D48),
                                       shape: BoxShape.circle,
                                     ),
                                     alignment: Alignment.center,

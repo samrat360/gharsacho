@@ -76,105 +76,128 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 24.0),
+            padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 24.0),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-
-                  // ── Brand Header ───────────────────────────────────────────
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 52,
-                        height: 52,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFFF0F1),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: const Icon(
-                          Icons.restaurant_rounded,
-                          color: Color(0xFF5A0E1A),
-                          size: 28,
+                  // ── Centered Logo ──────────────────────────────────────────
+                  Center(
+                    child: Container(
+                      width: 110,
+                      height: 110,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFFDE8E9),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Container(
+                          width: 64,
+                          height: 64,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.04),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Positioned(
+                                top: 10,
+                                child: Icon(
+                                  Icons.roofing_rounded,
+                                  color: const Color(0xFFD81B60),
+                                  size: 32,
+                                ),
+                              ),
+                              Positioned(
+                                top: 25,
+                                child: Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF59E0B),
+                                    borderRadius: BorderRadius.circular(1.5),
+                                  ),
+                                ),
+                              ),
+                              Positioned(
+                                bottom: 12,
+                                child: Icon(
+                                  Icons.vpn_key_rounded,
+                                  color: const Color(0xFFD81B60),
+                                  size: 16,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 14),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'GharSacho',
-                            style: TextStyle(
-                              color: Color(0xFF5A0E1A),
-                              fontSize: 22,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: -0.3,
-                            ),
-                          ),
-                          Container(
-                            margin: const EdgeInsets.only(top: 2),
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFFF0F1),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: const Color(0xFFE5B3B7)),
-                            ),
-                            child: const Text(
-                              'LANDLORD TERMINAL',
-                              style: TextStyle(
-                                color: Color(0xFF8B2635),
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 1.2,
-                              ),
-                            ),
-                          ),
-                        ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // ── Brand Title ────────────────────────────────────────────
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: const [
+                      Text(
+                        'Ghar',
+                        style: TextStyle(
+                          color: Color(0xFF111827),
+                          fontSize: 32,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -0.5,
+                        ),
+                      ),
+                      Text(
+                        'Sacho',
+                        style: TextStyle(
+                          color: Color(0xFFD81B60),
+                          fontSize: 32,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -0.5,
+                        ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 40),
-
-                  // ── Page Title ─────────────────────────────────────────────
-                  const Text(
-                    'Sign in to your\naccount',
-                    style: TextStyle(
-                      color: Color(0xFF111827),
-                      fontSize: 32,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -0.5,
-                      height: 1.2,
+                  const SizedBox(height: 6),
+                  const Center(
+                    child: Text(
+                      'Your Premium Property Ecosystem',
+                      style: TextStyle(
+                        color: Color(0xFF9CA3AF),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  const Text(
-                    'Enter your credentials to access the landlord panel.',
-                    style: TextStyle(
-                      color: Color(0xFF6B7280),
-                      fontSize: 14,
-                      height: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 36),
+                  const SizedBox(height: 48),
 
-                  // ── Email / Username ───────────────────────────────────────
+                  // ── Email / Phone Input ────────────────────────────────────
                   const Text(
-                    'EMAIL OR USERNAME',
+                    'EMAIL OR PHONE',
                     style: TextStyle(
-                      color: Color(0xFF4B5563),
+                      color: Color(0xFF9CA3AF),
                       fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.0,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.8,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -186,18 +209,14 @@ class _LoginScreenState extends State<LoginScreen> {
                       color: Color(0xFF111827),
                       fontWeight: FontWeight.w500,
                     ),
-                    decoration: InputDecoration(
-                      hintText: 'example@gharsacho.com',
-                      prefixIcon: const Icon(
-                        Icons.person_outline_rounded,
-                        color: Color(0xFF9CA3AF),
-                        size: 20,
-                      ),
+                    decoration: const InputDecoration(
+                      hintText: 'name@example.com / 9800...',
+                      prefixIcon: null,
                     ),
                   ),
                   const SizedBox(height: 24),
 
-                  // ── Password ───────────────────────────────────────────────
+                  // ── Password Input ─────────────────────────────────────────
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -205,10 +224,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       const Text(
                         'PASSWORD',
                         style: TextStyle(
-                          color: Color(0xFF4B5563),
+                          color: Color(0xFF9CA3AF),
                           fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.0,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.8,
                         ),
                       ),
                       TextButton(
@@ -224,13 +243,14 @@ class _LoginScreenState extends State<LoginScreen> {
                           padding: EdgeInsets.zero,
                           minimumSize: Size.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          foregroundColor: const Color(0xFF8B2635),
+                          foregroundColor: const Color(0xFFD81B60),
                         ),
                         child: const Text(
-                          'Forgot?',
+                          'FORGOT?',
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: 11,
                             fontWeight: FontWeight.w700,
+                            letterSpacing: 0.8,
                           ),
                         ),
                       ),
@@ -255,11 +275,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         letterSpacing: 3.0,
                         fontWeight: FontWeight.w400,
                       ),
-                      prefixIcon: const Icon(
-                        Icons.lock_outline_rounded,
-                        color: Color(0xFF9CA3AF),
-                        size: 20,
-                      ),
+                      prefixIcon: null,
                       suffixIcon: IconButton(
                         icon: Icon(
                           _obscurePassword
@@ -280,16 +296,16 @@ class _LoginScreenState extends State<LoginScreen> {
 
                   // ── Sign In Button ─────────────────────────────────────────
                   SizedBox(
-                    height: 54,
+                    height: 56,
                     child: ElevatedButton(
                       onPressed: _isLoading ? null : _handleSignIn,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF5A0E1A),
+                        backgroundColor: const Color(0xFFD81B60),
                         foregroundColor: Colors.white,
                         elevation: 4,
-                        shadowColor: const Color(0xFF5A0E1A).withOpacity(0.3),
+                        shadowColor: const Color(0xFFD81B60).withOpacity(0.3),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(30),
                         ),
                       ),
                       child: _isLoading
@@ -301,36 +317,53 @@ class _LoginScreenState extends State<LoginScreen> {
                                 strokeWidth: 2.5,
                               ),
                             )
-                          : const Text(
-                              'SIGN IN',
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 1.0,
-                              ),
+                          : Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: const [
+                                Text(
+                                  'SIGN IN',
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 1.0,
+                                  ),
+                                ),
+                                SizedBox(width: 8),
+                                Icon(Icons.chevron_right_rounded, size: 18),
+                              ],
                             ),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 32),
 
-                  // ── Footer Hint ────────────────────────────────────────────
+                  // ── Footer Links ───────────────────────────────────────────
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Container(
-                        width: 8,
-                        height: 8,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF1B8755),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
                       const Text(
-                        'Secured connection · GharSacho v1.0',
+                        "Don't have an account? ",
                         style: TextStyle(
                           color: Color(0xFF9CA3AF),
-                          fontSize: 12,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          // Agent Login action
+                        },
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          foregroundColor: const Color(0xFFD81B60),
+                        ),
+                        child: const Text(
+                          'Agent Login',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],

@@ -22,9 +22,9 @@ class MyApp extends StatelessWidget {
         fontFamily: 'Roboto',
         colorScheme: const ColorScheme(
           brightness: Brightness.light,
-          primary: Color(0xFF5A0E1A),
+          primary: Color(0xFFD81B60),
           onPrimary: Colors.white,
-          secondary: Color(0xFF8B2635),
+          secondary: Color(0xFFE11D48),
           onSecondary: Colors.white,
           surface: Colors.white,
           onSurface: Color(0xFF111827),
@@ -57,26 +57,26 @@ class MyApp extends StatelessWidget {
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
           fillColor: Colors.white,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           hintStyle: const TextStyle(
             color: Color(0xFFADB5BD),
             fontSize: 14,
             fontWeight: FontWeight.w400,
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(30),
             borderSide: const BorderSide(color: Color(0xFFE5E7EB), width: 1.5),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: Color(0xFF5A0E1A), width: 2.0),
+            borderRadius: BorderRadius.circular(30),
+            borderSide: const BorderSide(color: Color(0xFFD81B60), width: 2.0),
           ),
           errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(30),
             borderSide: const BorderSide(color: Color(0xFFEF4444), width: 1.5),
           ),
           focusedErrorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(30),
             borderSide: const BorderSide(color: Color(0xFFEF4444), width: 2.0),
           ),
         ),
@@ -84,7 +84,7 @@ class MyApp extends StatelessWidget {
         // ── ElevatedButton ──────────────────────────────────────────────────
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF5A0E1A),
+            backgroundColor: const Color(0xFFD81B60),
             foregroundColor: Colors.white,
             elevation: 0,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -93,7 +93,7 @@ class MyApp extends StatelessWidget {
               fontWeight: FontWeight.w700,
               letterSpacing: 0.3,
             ),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
           ),
         ),
 
@@ -104,14 +104,14 @@ class MyApp extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             side: const BorderSide(color: Color(0xFFE5E7EB), width: 1.5),
             textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
           ),
         ),
 
         // ── TextButton ──────────────────────────────────────────────────────
         textButtonTheme: TextButtonThemeData(
           style: TextButton.styleFrom(
-            foregroundColor: const Color(0xFF5A0E1A),
+            foregroundColor: const Color(0xFFD81B60),
             textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
           ),
         ),
@@ -163,7 +163,7 @@ class MyApp extends StatelessWidget {
         // ── Checkbox ────────────────────────────────────────────────────────
         checkboxTheme: CheckboxThemeData(
           fillColor: MaterialStateProperty.resolveWith((states) {
-            if (states.contains(MaterialState.selected)) return const Color(0xFFF43F5E);
+            if (states.contains(MaterialState.selected)) return const Color(0xFFD81B60);
             return Colors.transparent;
           }),
           checkColor: MaterialStateProperty.all(Colors.white),
@@ -174,7 +174,7 @@ class MyApp extends StatelessWidget {
         // ── Bottom Navigation Bar ────────────────────────────────────────────
         bottomNavigationBarTheme: const BottomNavigationBarThemeData(
           backgroundColor: Colors.white,
-          selectedItemColor: Color(0xFFE11D48),
+          selectedItemColor: Color(0xFFD81B60),
           unselectedItemColor: Color(0xFF6B7280),
           selectedLabelStyle: TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
           unselectedLabelStyle: TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
@@ -234,7 +234,7 @@ class _AppEntryState extends State<_AppEntry> {
     return const Scaffold(
       body: Center(
         child: CircularProgressIndicator(
-          color: Color(0xFF5A0E1A),
+          color: Color(0xFFD81B60),
         ),
       ),
     );

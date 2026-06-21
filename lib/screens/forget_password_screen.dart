@@ -59,54 +59,89 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-
-                  // ── Brand Header ───────────────────────────────────────────
-                  Row(
-                    children: [
-                      Container(
-                        width: 52,
-                        height: 52,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFFF0F1),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: const Icon(
-                          Icons.lock_reset_rounded,
-                          color: Color(0xFF5A0E1A),
-                          size: 26,
+                  // ── Centered Logo ──────────────────────────────────────────
+                  Center(
+                    child: Container(
+                      width: 110,
+                      height: 110,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFFDE8E9),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Container(
+                          width: 64,
+                          height: 64,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.04),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Positioned(
+                                top: 10,
+                                child: Icon(
+                                  Icons.roofing_rounded,
+                                  color: const Color(0xFFD81B60),
+                                  size: 32,
+                                ),
+                              ),
+                              Positioned(
+                                top: 25,
+                                child: Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF59E0B),
+                                    borderRadius: BorderRadius.circular(1.5),
+                                  ),
+                                ),
+                              ),
+                              Positioned(
+                                bottom: 12,
+                                child: Icon(
+                                  Icons.vpn_key_rounded,
+                                  color: const Color(0xFFD81B60),
+                                  size: 16,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 14),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'HamroFood',
-                            style: TextStyle(
-                              color: Color(0xFF5A0E1A),
-                              fontSize: 20,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                          Container(
-                            margin: const EdgeInsets.only(top: 2),
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFFF0F1),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: const Color(0xFFE5B3B7)),
-                            ),
-                            child: const Text(
-                              'PASSWORD RESET',
-                              style: TextStyle(
-                                color: Color(0xFF8B2635),
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 1.2,
-                              ),
-                            ),
-                          ),
-                        ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // ── Brand Title ────────────────────────────────────────────
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: const [
+                      Text(
+                        'Ghar',
+                        style: TextStyle(
+                          color: Color(0xFF111827),
+                          fontSize: 32,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -0.5,
+                        ),
+                      ),
+                      Text(
+                        'Sacho',
+                        style: TextStyle(
+                          color: Color(0xFFD81B60),
+                          fontSize: 32,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -0.5,
+                        ),
                       ),
                     ],
                   ),
@@ -141,7 +176,7 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                         child: Container(
                           height: 5,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF5A0E1A),
+                            color: const Color(0xFFD81B60),
                             borderRadius: BorderRadius.circular(3),
                           ),
                         ),
@@ -172,7 +207,7 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                   const Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Email', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0xFF5A0E1A))),
+                      Text('Email', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0xFFD81B60))),
                       Text('OTP', style: TextStyle(fontSize: 10, color: Color(0xFF9CA3AF))),
                       Text('New Password', style: TextStyle(fontSize: 10, color: Color(0xFF9CA3AF))),
                     ],
@@ -183,10 +218,10 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                   const Text(
                     'REGISTERED EMAIL',
                     style: TextStyle(
-                      color: Color(0xFF4B5563),
+                      color: Color(0xFF9CA3AF),
                       fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.0,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.8,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -199,28 +234,24 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                       fontWeight: FontWeight.w500,
                     ),
                     decoration: const InputDecoration(
-                      hintText: 'waiter@hamrofood.com',
-                      prefixIcon: Icon(
-                        Icons.mail_outline_rounded,
-                        color: Color(0xFF9CA3AF),
-                        size: 20,
-                      ),
+                      hintText: 'support@gharsacho.com',
+                      prefixIcon: null,
                     ),
                   ),
                   const SizedBox(height: 36),
 
                   // ── Send OTP Button ────────────────────────────────────────
                   SizedBox(
-                    height: 54,
+                    height: 56,
                     child: ElevatedButton(
                       onPressed: _handleSendOTP,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF5A0E1A),
+                        backgroundColor: const Color(0xFFD81B60),
                         foregroundColor: Colors.white,
                         elevation: 4,
-                        shadowColor: const Color(0xFF5A0E1A).withOpacity(0.3),
+                        shadowColor: const Color(0xFFD81B60).withOpacity(0.3),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(30),
                         ),
                       ),
                       child: const Text(
@@ -240,7 +271,7 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                     child: TextButton(
                       onPressed: () => Navigator.pop(context),
                       style: TextButton.styleFrom(
-                        foregroundColor: const Color(0xFF5A0E1A),
+                        foregroundColor: const Color(0xFFD81B60),
                       ),
                       child: const Text(
                         '← Back to Sign In',
