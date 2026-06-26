@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/agent_service.dart';
 import '../core/api_exception.dart';
 import '../services/auth_service.dart';
+import '../widgets/current_date_display.dart';
 
 class AgentsScreen extends StatefulWidget {
   final bool embedMode;
@@ -22,6 +23,19 @@ class _AgentsScreenState extends State<AgentsScreen> {
   bool _isLoading = true;
   String? _error;
 
+  List<dynamic> get _pendingCommissions => _commissions.where((c) {
+    final status = (c['status'] as String? ?? 'PENDING').toUpperCase();
+    return status != 'PAID' && status != 'SETTLED';
+  }).toList();
+
+  List<dynamic> get _paidCommissions => _commissions.where((c) {
+    final status = (c['status'] as String? ?? 'PENDING').toUpperCase();
+    return status == 'PAID' || status == 'SETTLED';
+  }).toList();
+
+  List<dynamic> get _filteredCommissions =>
+      _selectedSubFilter == 'PAID' ? _paidCommissions : _pendingCommissions;
+
   @override
   void initState() {
     super.initState();
@@ -41,9 +55,10 @@ class _AgentsScreenState extends State<AgentsScreen> {
       final response = await AgentService.getLandlordCommissions();
       
       setState(() {
-        _commissionsData = response;
-        // The API likely returns a list of commissions in data
-        final dataList = response['data'] as List<dynamic>? ?? [];
+        _commissionsData = response['data'] as Map<String, dynamic>?;
+        
+        // The backend returns a map containing 'stats' and a list of 'commissions'
+        final dataList = _commissionsData?['commissions'] as List<dynamic>? ?? [];
         _commissions = dataList;
         _isLoading = false;
       });
@@ -253,27 +268,7 @@ class _AgentsScreenState extends State<AgentsScreen> {
         children: [
           const Icon(Icons.calendar_today_outlined, color: Color(0xFF6B7280), size: 20),
           const SizedBox(width: 8),
-          const Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Tuesday, June 16, 2026',
-                style: TextStyle(
-                  color: Color(0xFF111827),
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                ),
-              ),
-              Text(
-                'Ashadh 2, 2083 BS',
-                style: TextStyle(
-                  color: Color(0xFF6B7280),
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
+          const CurrentDateDisplay(),
           const Spacer(),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -333,9 +328,9 @@ class _AgentsScreenState extends State<AgentsScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Title block
-        Column(
+        const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: const [
+          children: [
             Text(
               'Agent Partnerships & Commissions',
               style: TextStyle(
@@ -445,14 +440,31 @@ class _AgentsScreenState extends State<AgentsScreen> {
               ),
             ),
           )
+        else if (_filteredCommissions.isEmpty)
+          Container(
+            height: 200,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFE5E7EB)),
+            ),
+            child: Center(
+              child: Text(
+                _selectedSubFilter == 'PAID'
+                    ? 'No paid commission records yet.'
+                    : 'No pending commissions.',
+                style: const TextStyle(fontSize: 14, color: Color(0xFF6B7280)),
+              ),
+            ),
+          )
         else
           ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            itemCount: _commissions.length,
+            itemCount: _filteredCommissions.length,
             separatorBuilder: (context, index) => const SizedBox(height: 16),
             itemBuilder: (context, index) {
-              final commission = _commissions[index];
+              final commission = _filteredCommissions[index];
               return _buildCommissionCard(commission);
             },
           ),
@@ -598,7 +610,7 @@ class _AgentsScreenState extends State<AgentsScreen> {
                 border: _selectedSubFilter == 'PENDING' ? null : Border.all(color: const Color(0xFFE5E7EB)),
               ),
               child: Text(
-                'PENDING RECEIVABLES (0)',
+                'PENDING RECEIVABLES (${_pendingCommissions.length})',
                 style: TextStyle(
                   color: _selectedSubFilter == 'PENDING' ? Colors.white : const Color(0xFF6B7280),
                   fontSize: 11,
@@ -618,7 +630,7 @@ class _AgentsScreenState extends State<AgentsScreen> {
                 border: _selectedSubFilter == 'PAID' ? null : Border.all(color: const Color(0xFFE5E7EB)),
               ),
               child: Text(
-                'PAID HISTORY (0)',
+                'PAID HISTORY (${_paidCommissions.length})',
                 style: TextStyle(
                   color: _selectedSubFilter == 'PAID' ? Colors.white : const Color(0xFF6B7280),
                   fontSize: 11,
@@ -635,8 +647,8 @@ class _AgentsScreenState extends State<AgentsScreen> {
   Widget _buildCommissionCard(dynamic commission) {
     // Determine status from the map
     final status = commission['status'] as String? ?? 'PENDING';
-    final isPaid = status == 'PAID';
-    final amount = commission['amount']?.toString() ?? '0';
+    final isPaid = status.toUpperCase() == 'PAID' || status.toUpperCase() == 'SETTLED';
+    final amount = commission['amount']?.toString() ?? commission['commissionAmount']?.toString() ?? '0';
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -697,6 +709,16 @@ class _AgentsScreenState extends State<AgentsScreen> {
                     const Text('COMMISSION AMOUNT', style: TextStyle(color: Color(0xFF6B7280), fontSize: 11, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 4),
                     Text('Rs. $amount', style: const TextStyle(color: Color(0xFF111827), fontSize: 13, fontWeight: FontWeight.w500)),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('COMMISSION RATE', style: TextStyle(color: Color(0xFF6B7280), fontSize: 11, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 4),
+                    Text(commission['commissionRate']?.toString() != null ? '${commission['commissionRate']}%' : 'N/A', style: const TextStyle(color: Color(0xFF111827), fontSize: 13, fontWeight: FontWeight.w500)),
                   ],
                 ),
               ),

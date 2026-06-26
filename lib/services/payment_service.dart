@@ -101,4 +101,27 @@ class PaymentService {
   static Future<Map<String, dynamic>> getTenantArrears(String tenantId) async {
     return await _client.get(ApiConfig.tenantArrears(tenantId));
   }
+
+  /// POST /api/v1/payments/schedule/generate
+  static Future<Map<String, dynamic>> generatePaymentSchedule(Map<String, dynamic> data) async {
+    return await _client.post(ApiConfig.paymentScheduleGenerate, body: data);
+  }
+
+  /// GET /api/v1/payments/schedule/:tenantId
+  static Future<Map<String, dynamic>> getTenantDueSchedule(String tenantId) async {
+    return await _client.get(ApiConfig.tenantDueSchedule(tenantId));
+  }
+
+  /// POST /api/v1/payments/multi-month
+  static Future<Map<String, dynamic>> createMultiMonthBill(Map<String, dynamic> data) async {
+    return await _client.post(ApiConfig.multiMonthBill, body: data);
+  }
+
+  /// POST /api/v1/payments/bulk-upload (multipart file upload)
+  static Future<Map<String, dynamic>> bulkUploadPayments(String filePath) async {
+    return await _client.uploadMultipart(
+      ApiConfig.bulkUploadPayments,
+      files: {'file': filePath},
+    );
+  }
 }

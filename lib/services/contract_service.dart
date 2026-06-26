@@ -35,3 +35,4 @@ class ContractService {
     return response['message'] as String? ?? 'Contract deleted.';
   }
 }
+

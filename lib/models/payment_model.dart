@@ -76,12 +76,15 @@ class PaymentModel {
   }
 
   static String _formatAmount(double? amount) {
-    if (amount == null) return 'Rs. 0';
-    final formatted = amount.toStringAsFixed(0);
+    if (amount == null) return 'Rs. 0.00';
+    final parts = amount.toStringAsFixed(2).split('.');
+    final intPart = parts[0];
+    final decPart = parts[1];
+
     final result = StringBuffer();
     int count = 0;
-    for (int i = formatted.length - 1; i >= 0; i--) {
-      result.write(formatted[i]);
+    for (int i = intPart.length - 1; i >= 0; i--) {
+      result.write(intPart[i]);
       count++;
       if (count == 3 && i > 0) {
         result.write(',');
@@ -89,6 +92,7 @@ class PaymentModel {
         result.write(',');
       }
     }
-    return 'Rs. ${result.toString().split('').reversed.join()}';
+    final formattedInt = result.toString().split('').reversed.join();
+    return 'Rs. $formattedInt.$decPart';
   }
 }

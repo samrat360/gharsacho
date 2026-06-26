@@ -20,7 +20,7 @@ This document lists all active endpoints grouped by module, detailing their path
     "username": "johndoe",
     "phoneNumber": "9876543210",
     "address": "Kathmandu, Nepal",
-    "role": "LANDLORD" // Or "AGENT"
+    "role": "LANDLORD" 
   }
   ```
 * **Response Body (Success)**:
@@ -45,7 +45,7 @@ This document lists all active endpoints grouped by module, detailing their path
 * **Request Body**:
   ```json
   {
-    "identifier": "user@example.com", // email, username, or phone
+    "identifier": "user@example.com", 
     "password": "Password123!"
   }
   ```
@@ -63,8 +63,8 @@ This document lists all active endpoints grouped by module, detailing their path
         "role": "LANDLORD",
         "isActive": true,
         "createdAt": "2026-06-17T05:00:00.000Z",
-        "profile": { ... },
-        "activeSubscription": { ... }
+        "profile": {},
+        "activeSubscription": {}
       }
     }
   }
@@ -88,8 +88,8 @@ This document lists all active endpoints grouped by module, detailing their path
         "role": "LANDLORD",
         "isActive": true,
         "createdAt": "...",
-        "profile": { ... },
-        "activeSubscription": { ... }
+        "profile": {},
+        "activeSubscription": {}
       }
     }
   }
@@ -181,7 +181,7 @@ This document lists all active endpoints grouped by module, detailing their path
       "graphData": [
         { "name": "Jan", "income": 120000, "dues": 10000 },
         { "name": "Feb", "income": 130000, "dues": 8000 }
-        // ...
+     
       ]
     }
   }
@@ -553,7 +553,7 @@ This document lists all active endpoints grouped by module, detailing their path
 * **Request Body**:
   ```json
   {
-    "status": "VERIFIED" // Or "REJECTED", "PENDING"
+    "status": "VERIFIED" 
   }
   ```
 
@@ -659,7 +659,7 @@ This document lists all active endpoints grouped by module, detailing their path
 * **Request Body**:
   ```json
   {
-    "status": "APPROVED", // Or "REJECTED"
+    "status": "APPROVED", 
     "notes": "Optional landlord remarks"
   }
   ```

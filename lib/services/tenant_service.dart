@@ -1,3 +1,5 @@
+
+
 import '../core/api_client.dart';
 import '../core/api_config.dart';
 import '../core/api_response.dart';
@@ -89,15 +91,25 @@ class TenantService {
     return TenantModel.fromJson(data);
   }
 
+
   /// DELETE /api/v1/tenants/:id
   static Future<String> removeTenant(String id) async {
     final response = await _client.delete(ApiConfig.tenantById(id));
     return response['message'] as String? ?? 'Tenant removed.';
   }
 
-  /// POST /api/v1/tenants/:id/share-token
+  /// POST /api/v1/tenants/:id/share-token (generate/regenerate)
   static Future<String> regenerateSharingToken(String id) async {
     final response = await _client.post(ApiConfig.tenantShareToken(id));
-    return response['data']?['sharingToken'] as String? ?? '';
+    return response['data']?['sharingToken'] as String?
+        ?? response['data']?['token'] as String?
+        ?? response['token'] as String?
+        ?? '';
+  }
+
+  /// DELETE /api/v1/tenants/:id/share-token (revoke)
+  static Future<String> revokeSharingToken(String id) async {
+    final response = await _client.delete(ApiConfig.tenantShareToken(id));
+    return response['message'] as String? ?? 'Sharing link revoked.';
   }
 }

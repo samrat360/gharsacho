@@ -5,6 +5,8 @@ import '../services/tenant_service.dart';
 import '../services/auth_service.dart';
 import '../models/tenant_model.dart';
 import '../core/api_exception.dart';
+import 'tenant_details_screen.dart';
+import '../widgets/current_date_display.dart';
 
 class TenantsScreen extends StatefulWidget {
   final bool embedMode;
@@ -255,27 +257,7 @@ class _TenantsScreenState extends State<TenantsScreen> {
         children: [
           const Icon(Icons.calendar_today_outlined, color: Color(0xFF6B7280), size: 20),
           const SizedBox(width: 8),
-          const Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Tuesday, June 16, 2026',
-                style: TextStyle(
-                  color: Color(0xFF111827),
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                ),
-              ),
-              Text(
-                'Ashadh 2, 2083 BS',
-                style: TextStyle(
-                  color: Color(0xFF6B7280),
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
+          const CurrentDateDisplay(),
           const Spacer(),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -339,9 +321,9 @@ class _TenantsScreenState extends State<TenantsScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Column(
+            const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
+              children: [
                 Text(
                   'Active Tenants',
                   style: TextStyle(
@@ -413,7 +395,7 @@ class _TenantsScreenState extends State<TenantsScreen> {
             padding: const EdgeInsets.all(48),
             child: Column(
               children: [
-                Icon(Icons.error_outline, color: Color(0xFFEF4444), size: 48),
+                const Icon(Icons.error_outline, color: Color(0xFFEF4444), size: 48),
                 const SizedBox(height: 16),
                 Text(_error!, style: const TextStyle(color: Color(0xFF6B7280))),
                 const SizedBox(height: 16),
@@ -509,6 +491,14 @@ class _TenantsScreenState extends State<TenantsScreen> {
         currentRent: tenant.formattedCurrentRent,
         classification: 'RESIDENTIAL',
         isActiveButton: entry.key == 0,
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => TenantDetailsScreen(tenantId: tenant.id),
+            ),
+          );
+        },
       );
     }).toList();
 
@@ -553,10 +543,14 @@ class _TenantsScreenState extends State<TenantsScreen> {
     required String currentRent,
     required String classification,
     required bool isActiveButton,
+    VoidCallback? onTap,
   }) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFE5E7EB)),
@@ -768,7 +762,7 @@ class _TenantsScreenState extends State<TenantsScreen> {
           ),
         ],
       ),
-    );
+    ));
   }
 
   Widget _buildProgressBarRow(String label, double progress, Color color) {

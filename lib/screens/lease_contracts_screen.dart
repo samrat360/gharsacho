@@ -3,6 +3,8 @@ import '../services/contract_service.dart';
 import '../models/contract_model.dart';
 import '../core/api_exception.dart';
 import '../services/auth_service.dart';
+import '../widgets/current_date_display.dart';
+import 'partnership_requests_screen.dart';
 
 class LeaseContractsScreen extends StatefulWidget {
   final bool embedMode;
@@ -21,7 +23,7 @@ class _LeaseContractsScreenState extends State<LeaseContractsScreen> {
   List<LeaseContractModel> _contracts = [];
   bool _isLoading = true;
   String? _error;
-  int _currentPage = 1;
+  final int _currentPage = 1;
   int _totalPages = 1;
 
   @override
@@ -263,27 +265,7 @@ class _LeaseContractsScreenState extends State<LeaseContractsScreen> {
         children: [
           const Icon(Icons.calendar_today_outlined, color: Color(0xFF6B7280), size: 20),
           const SizedBox(width: 8),
-          const Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Tuesday, June 16, 2026',
-                style: TextStyle(
-                  color: Color(0xFF111827),
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                ),
-              ),
-              Text(
-                'Ashadh 2, 2083 BS',
-                style: TextStyle(
-                  color: Color(0xFF6B7280),
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
+          const CurrentDateDisplay(),
           const Spacer(),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -365,14 +347,19 @@ class _LeaseContractsScreenState extends State<LeaseContractsScreen> {
               ),
               const SizedBox(height: 16),
               ElevatedButton.icon(
-                onPressed: () {},
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const PartnershipRequestsScreen()),
+                  );
+                },
                 icon: const Icon(Icons.description_outlined, size: 16),
                 label: const Text('Draft from Partnership'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFEF4444), // Red
+                  backgroundColor: const Color(0xFFD81B60),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                   elevation: 0,
                 ),
               ),
@@ -383,10 +370,10 @@ class _LeaseContractsScreenState extends State<LeaseContractsScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
+              const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
+                  children: [
                     Text(
                       'Lease Contracts',
                       style: TextStyle(
@@ -408,14 +395,19 @@ class _LeaseContractsScreenState extends State<LeaseContractsScreen> {
               ),
               const SizedBox(width: 16),
               ElevatedButton.icon(
-                onPressed: () {},
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const PartnershipRequestsScreen()),
+                  );
+                },
                 icon: const Icon(Icons.description_outlined, size: 16),
                 label: const Text('Draft from Partnership'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFEF4444), // Red
+                  backgroundColor: const Color(0xFFD81B60),
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                   elevation: 0,
                 ),
               ),
@@ -444,8 +436,11 @@ class _LeaseContractsScreenState extends State<LeaseContractsScreen> {
             children: [
               Expanded(child: _buildSearchBar()),
               const SizedBox(width: 16),
-              Row(
-                children: _buildFilterChips(),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: _buildFilterChips(),
+                ),
               ),
             ],
           ),
@@ -453,14 +448,14 @@ class _LeaseContractsScreenState extends State<LeaseContractsScreen> {
 
         // Main content area
         if (_isLoading)
-          const Center(child: Padding(padding: EdgeInsets.all(40.0), child: CircularProgressIndicator()))
+          const Center(child: Padding(padding: EdgeInsets.all(40.0), child: CircularProgressIndicator(color: Color(0xFFD81B60))))
         else if (_error != null)
           Center(
             child: Padding(
               padding: const EdgeInsets.all(40.0),
               child: Column(
                 children: [
-                  Text(_error!, style: const TextStyle(color: Colors.red)),
+                  Text(_error!, style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 16),
                   ElevatedButton(onPressed: _loadContracts, child: const Text('Retry')),
                 ],
@@ -480,15 +475,15 @@ class _LeaseContractsScreenState extends State<LeaseContractsScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(16),
                     decoration: const BoxDecoration(
-                      color: Color(0xFFEFF6FF), // very light blue
+                      color: Color(0xFFFFF0F2),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
-                      Icons.info_outline,
-                      color: Color(0xFF3B82F6),
-                      size: 28,
+                      Icons.description_outlined,
+                      color: Color(0xFFD81B60),
+                      size: 32,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -497,7 +492,7 @@ class _LeaseContractsScreenState extends State<LeaseContractsScreen> {
                     style: TextStyle(
                       fontSize: 14,
                       color: Color(0xFF6B7280),
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ],
@@ -521,6 +516,8 @@ class _LeaseContractsScreenState extends State<LeaseContractsScreen> {
 
   Widget _buildSearchBar() {
     return TextField(
+      controller: _searchController,
+      onChanged: (val) => _loadContracts(),
       decoration: InputDecoration(
         hintText: 'Search by tenant name, property...',
         hintStyle: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 14),
@@ -530,11 +527,11 @@ class _LeaseContractsScreenState extends State<LeaseContractsScreen> {
         contentPadding: const EdgeInsets.symmetric(vertical: 12),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+          borderSide: const BorderSide(color: Color(0xFFE5E7EB), width: 1.5),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFF43F5E), width: 1.5),
+          borderSide: const BorderSide(color: Color(0xFFD81B60), width: 2.0),
         ),
       ),
     );
@@ -542,32 +539,36 @@ class _LeaseContractsScreenState extends State<LeaseContractsScreen> {
 
   List<Widget> _buildFilterChips() {
     final filters = [
-      'ALL',
-      'SENT TO AGENT',
-      'SUBMITTED FOR LANDLORD VERIFICATION',
-      'VERIFIED BY LANDLORD',
-      'REJECTED NEEDS REVISION'
+      {'key': 'ALL', 'label': 'All Agreements'},
+      {'key': 'SENT TO AGENT', 'label': 'With Agent'},
+      {'key': 'SUBMITTED FOR LANDLORD VERIFICATION', 'label': 'To Verify'},
+      {'key': 'VERIFIED BY LANDLORD', 'label': 'Verified'},
+      {'key': 'REJECTED NEEDS REVISION', 'label': 'Needs Revision'}
     ];
     return filters.map((filter) {
-      final isSelected = _selectedFilter == filter;
+      final isSelected = _selectedFilter == filter['key'];
       return GestureDetector(
         onTap: () {
           setState(() {
-            _selectedFilter = filter;
+            _selectedFilter = filter['key']!;
           });
+          _loadContracts();
         },
         child: Container(
           margin: const EdgeInsets.only(left: 8),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: BoxDecoration(
-            color: isSelected ? const Color(0xFFEF4444) : Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
-            border: isSelected ? null : Border.all(color: const Color(0xFFE5E7EB)),
+            color: isSelected ? const Color(0xFFFFF0F2) : Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: isSelected ? const Color(0xFFD81B60) : const Color(0xFFE5E7EB),
+              width: isSelected ? 2.0 : 1.0,
+            ),
           ),
           child: Text(
-            filter,
+            filter['label']!,
             style: TextStyle(
-              color: isSelected ? Colors.white : const Color(0xFF6B7280),
+              color: isSelected ? const Color(0xFFD81B60) : const Color(0xFF6B7280),
               fontSize: 12,
               fontWeight: FontWeight.bold,
             ),
@@ -578,6 +579,25 @@ class _LeaseContractsScreenState extends State<LeaseContractsScreen> {
   }
 
   Widget _buildContractCard(LeaseContractModel contract) {
+    final initials = (contract.tenantName != null && contract.tenantName!.isNotEmpty)
+        ? contract.tenantName!.split(' ').map((e) => e[0]).take(2).join('').toUpperCase()
+        : 'T';
+
+    // Status config
+    Color badgeColor = const Color(0xFFFEF3C7);
+    Color textColor = const Color(0xFFD97706);
+    IconData statusIcon = Icons.pending_outlined;
+
+    if (contract.isVerified) {
+      badgeColor = const Color(0xFFD1FAE5);
+      textColor = const Color(0xFF059669);
+      statusIcon = Icons.check_circle_outline;
+    } else if (contract.isSigned) {
+      badgeColor = const Color(0xFFE0E7FF);
+      textColor = const Color(0xFF4338CA);
+      statusIcon = Icons.draw_outlined;
+    }
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -586,8 +606,8 @@ class _LeaseContractsScreenState extends State<LeaseContractsScreen> {
         border: Border.all(color: const Color(0xFFE5E7EB)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.02),
-            blurRadius: 10,
+            color: Colors.black.withOpacity(0.01),
+            blurRadius: 12,
             offset: const Offset(0, 4),
           ),
         ],
@@ -596,33 +616,52 @@ class _LeaseContractsScreenState extends State<LeaseContractsScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  const Icon(Icons.description_outlined, color: Color(0xFF9CA3AF), size: 20),
-                  const SizedBox(width: 8),
-                  Text(
-                    contract.tenantName ?? 'Unknown Tenant',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF111827)),
-                  ),
-                ],
+              CircleAvatar(
+                radius: 20,
+                backgroundColor: const Color(0xFFFFF0F2),
+                child: Text(
+                  initials,
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFFD81B60)),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      contract.tenantName ?? 'Unknown Tenant',
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Color(0xFF111827)),
+                    ),
+                    const SizedBox(height: 2),
+                    const Text(
+                      'Tenant Partner',
+                      style: TextStyle(color: Color(0xFF6B7280), fontSize: 11, fontWeight: FontWeight.w500),
+                    ),
+                  ],
+                ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: contract.isVerified ? const Color(0xFFD1FAE5) : 
-                         contract.isSigned ? const Color(0xFFE0E7FF) : const Color(0xFFFEF3C7),
-                  borderRadius: BorderRadius.circular(12),
+                  color: badgeColor,
+                  borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text(
-                  contract.statusLabel,
-                  style: TextStyle(
-                    color: contract.isVerified ? const Color(0xFF059669) : 
-                           contract.isSigned ? const Color(0xFF4338CA) : const Color(0xFFD97706),
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(statusIcon, color: textColor, size: 14),
+                    const SizedBox(width: 4),
+                    Text(
+                      contract.statusLabel,
+                      style: TextStyle(
+                        color: textColor,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -630,59 +669,99 @@ class _LeaseContractsScreenState extends State<LeaseContractsScreen> {
           const SizedBox(height: 16),
           const Divider(height: 1, color: Color(0xFFE5E7EB)),
           const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('PROPERTY', style: TextStyle(color: Color(0xFF6B7280), fontSize: 11, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 4),
-                    Text(contract.propertyName ?? 'N/A', style: const TextStyle(color: Color(0xFF111827), fontSize: 13, fontWeight: FontWeight.w500)),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('UNIT', style: TextStyle(color: Color(0xFF6B7280), fontSize: 11, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 4),
-                    Text(contract.unitNumber ?? 'N/A', style: const TextStyle(color: Color(0xFF111827), fontSize: 13, fontWeight: FontWeight.w500)),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('MONTHLY RENT', style: TextStyle(color: Color(0xFF6B7280), fontSize: 11, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 4),
-                    Text(contract.monthlyRent != null ? 'Rs. ${contract.monthlyRent}' : 'N/A', style: const TextStyle(color: Color(0xFF111827), fontSize: 13, fontWeight: FontWeight.w500)),
-                  ],
-                ),
-              ),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final useVertical = constraints.maxWidth < 600;
+              final childWidget = useVertical
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildCardDetailItem(Icons.business, 'PROPERTY', contract.propertyName ?? 'N/A'),
+                        const SizedBox(height: 12),
+                        _buildCardDetailItem(Icons.meeting_room, 'UNIT', contract.unitNumber ?? 'N/A'),
+                        const SizedBox(height: 12),
+                        _buildCardDetailItem(Icons.payments_outlined, 'MONTHLY RENT', contract.monthlyRent != null ? 'Rs. ${contract.monthlyRent}' : 'N/A'),
+                        const SizedBox(height: 12),
+                        _buildCardDetailItem(Icons.security_outlined, 'SECURITY DEPOSIT', contract.securityDeposit != null ? 'Rs. ${contract.securityDeposit}' : 'N/A'),
+                        const SizedBox(height: 12),
+                        _buildCardDetailItem(Icons.date_range_outlined, 'LEASE DATE', contract.leaseStartDate?.split('T')[0] ?? 'N/A'),
+                        const SizedBox(height: 12),
+                        _buildCardDetailItem(Icons.support_agent_outlined, 'AGENT', contract.agentName ?? 'N/A'),
+                        const SizedBox(height: 12),
+                        _buildCardDetailItem(Icons.verified_outlined, 'VERIFIED', contract.isVerified ? 'Yes' : 'No'),
+                      ],
+                    )
+                  : Column(
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(child: _buildCardDetailItem(Icons.business, 'PROPERTY', contract.propertyName ?? 'N/A')),
+                            Expanded(child: _buildCardDetailItem(Icons.meeting_room, 'UNIT', contract.unitNumber ?? 'N/A')),
+                            Expanded(child: _buildCardDetailItem(Icons.payments_outlined, 'MONTHLY RENT', contract.monthlyRent != null ? 'Rs. ${contract.monthlyRent}' : 'N/A')),
+                            Expanded(child: _buildCardDetailItem(Icons.security_outlined, 'SECURITY DEPOSIT', contract.securityDeposit != null ? 'Rs. ${contract.securityDeposit}' : 'N/A')),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            Expanded(child: _buildCardDetailItem(Icons.date_range_outlined, 'LEASE DATE', contract.leaseStartDate?.split('T')[0] ?? 'N/A')),
+                            Expanded(child: _buildCardDetailItem(Icons.support_agent_outlined, 'AGENT', contract.agentName ?? 'N/A')),
+                            Expanded(child: _buildCardDetailItem(Icons.verified_outlined, 'VERIFIED', contract.isVerified ? 'Yes' : 'No')),
+                            const Expanded(child: SizedBox()),
+                          ],
+                        ),
+                      ],
+                    );
+              return childWidget;
+            },
           ),
           if (contract.isPending) ...[
             const SizedBox(height: 20),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                ElevatedButton(
+                ElevatedButton.icon(
                   onPressed: () => _handleVerifyContract(contract.id),
+                  icon: const Icon(Icons.verified_user, size: 16),
+                  label: const Text('VERIFY CONTRACT'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF10B981),
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   ),
-                  child: const Text('VERIFY CONTRACT'),
                 ),
               ],
             ),
           ],
         ],
       ),
+    );
+  }
+
+  Widget _buildCardDetailItem(IconData icon, String label, String value) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, color: const Color(0xFF9CA3AF), size: 16),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                value,
+                style: const TextStyle(color: Color(0xFF111827), fontSize: 13, fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

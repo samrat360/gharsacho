@@ -1,4 +1,10 @@
 import 'package:flutter/material.dart';
+import '../services/payment_service.dart';
+import '../models/payment_model.dart';
+import '../core/api_exception.dart';
+import '../services/auth_service.dart';
+import 'record_direct_payment_screen.dart';
+import '../widgets/current_date_display.dart';
 
 class AccountingLogScreen extends StatefulWidget {
   final bool embedMode;
@@ -8,23 +14,17 @@ class AccountingLogScreen extends StatefulWidget {
   State<AccountingLogScreen> createState() => _AccountingLogScreenState();
 }
 
-import '../services/payment_service.dart';
-import '../models/payment_model.dart';
-import '../core/api_exception.dart';
-import '../services/auth_service.dart';
-
 class _AccountingLogScreenState extends State<AccountingLogScreen> {
   int _selectedIndex = 8; // Selected Accounting Log tab by default
   String _selectedStatus = 'All Statuses';
   String _selectedDateType = 'AD Dates Only';
-  bool _isCollapsed = false;
 
   final TextEditingController _searchController = TextEditingController();
 
   List<PaymentModel> _payments = [];
   bool _isLoading = true;
   String? _error;
-  int _currentPage = 1;
+  final int _currentPage = 1;
   int _totalPages = 1;
 
   @override
@@ -45,7 +45,7 @@ class _AccountingLogScreenState extends State<AccountingLogScreen> {
 
       final response = await PaymentService.getPayments(
         page: _currentPage,
-        limit: 20,
+        limit: 100, // Increased from 20 to 100 to show more data
         search: _searchController.text.isNotEmpty ? _searchController.text : null,
         status: _selectedStatus == 'All Statuses' ? null : _selectedStatus.toUpperCase(),
       );
@@ -53,8 +53,18 @@ class _AccountingLogScreenState extends State<AccountingLogScreen> {
       // In-memory filter fallback
       List<PaymentModel> filteredData = response.items;
       if (_selectedStatus != 'All Statuses') {
-         filteredData = filteredData.where((p) => p.statusLabel == _selectedStatus.toUpperCase()).toList();
+         filteredData = filteredData.where((p) => p.status?.toUpperCase() == _selectedStatus.toUpperCase()).toList();
       }
+
+      // Sort by date descending
+      filteredData.sort((a, b) {
+        final aDate = a.dueDate != null ? DateTime.tryParse(a.dueDate!) : null;
+        final bDate = b.dueDate != null ? DateTime.tryParse(b.dueDate!) : null;
+        if (aDate == null && bDate == null) return 0;
+        if (aDate == null) return 1;
+        if (bDate == null) return -1;
+        return bDate.compareTo(aDate);
+      });
 
       setState(() {
         _payments = filteredData;
@@ -249,27 +259,7 @@ class _AccountingLogScreenState extends State<AccountingLogScreen> {
         children: [
           const Icon(Icons.calendar_today_outlined, color: Color(0xFF6B7280), size: 20),
           const SizedBox(width: 8),
-          const Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Tuesday, June 16, 2026',
-                style: TextStyle(
-                  color: Color(0xFF111827),
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                ),
-              ),
-              Text(
-                'Ashadh 2, 2083 BS',
-                style: TextStyle(
-                  color: Color(0xFF6B7280),
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
+          const CurrentDateDisplay(),
           const Spacer(),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -351,7 +341,17 @@ class _AccountingLogScreenState extends State<AccountingLogScreen> {
               ),
               const SizedBox(height: 16),
               ElevatedButton.icon(
-                onPressed: () {},
+                onPressed: () async {
+                  final result = await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const RecordDirectPaymentScreen(),
+                    ),
+                  );
+                  if (result == true) {
+                    _loadPayments();
+                  }
+                },
                 icon: const Icon(Icons.account_balance_wallet_outlined, size: 16),
                 label: const Text('Record Direct Payment'),
                 style: ElevatedButton.styleFrom(
@@ -369,10 +369,10 @@ class _AccountingLogScreenState extends State<AccountingLogScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
+              const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
+                  children: [
                     Text(
                       'Financial Ledger',
                       style: TextStyle(
@@ -394,7 +394,17 @@ class _AccountingLogScreenState extends State<AccountingLogScreen> {
               ),
               const SizedBox(width: 16),
               ElevatedButton.icon(
-                onPressed: () {},
+                onPressed: () async {
+                  final result = await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const RecordDirectPaymentScreen(),
+                    ),
+                  );
+                  if (result == true) {
+                    _loadPayments();
+                  }
+                },
                 icon: const Icon(Icons.account_balance_wallet_outlined, size: 16),
                 label: const Text('Record Direct Payment'),
                 style: ElevatedButton.styleFrom(
@@ -413,13 +423,8 @@ class _AccountingLogScreenState extends State<AccountingLogScreen> {
         _buildFiltersRow(isMobile),
         const SizedBox(height: 24),
 
-        // Group Header (2026 AD)
-        _buildGroupHeader(),
-        const SizedBox(height: 12),
-
         // Ledger Table/Cards
-        if (!_isCollapsed)
-          _buildLedgerContent(isMobile),
+        _buildLedgerContent(isMobile),
       ],
     );
   }
@@ -433,9 +438,9 @@ class _AccountingLogScreenState extends State<AccountingLogScreen> {
           const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(child: _buildDropdown(_selectedStatus, (v) => setState(() => _selectedStatus = v!))),
+              Expanded(child: _buildDropdown(_selectedStatus, ['All Statuses', 'Pending', 'Verified', 'Overdue'], (v) => setState(() { _selectedStatus = v!; _loadPayments(); }))),
               const SizedBox(width: 12),
-              Expanded(child: _buildDropdown(_selectedDateType, (v) => setState(() => _selectedDateType = v!))),
+              Expanded(child: _buildDropdown(_selectedDateType, ['AD Dates Only', 'BS Dates Only'], (v) => setState(() => _selectedDateType = v!))),
             ],
           ),
         ],
@@ -455,9 +460,9 @@ class _AccountingLogScreenState extends State<AccountingLogScreen> {
           child: const Icon(Icons.filter_list, color: Color(0xFF6B7280), size: 20),
         ),
         const SizedBox(width: 12),
-        _buildDropdown(_selectedStatus, (v) => setState(() => _selectedStatus = v!)),
+        _buildDropdown(_selectedStatus, ['All Statuses', 'Pending', 'Verified', 'Overdue'], (v) => setState(() { _selectedStatus = v!; _loadPayments(); })),
         const SizedBox(width: 12),
-        _buildDropdown(_selectedDateType, (v) => setState(() => _selectedDateType = v!)),
+        _buildDropdown(_selectedDateType, ['AD Dates Only', 'BS Dates Only'], (v) => setState(() => _selectedDateType = v!)),
       ],
     );
   }
@@ -483,7 +488,7 @@ class _AccountingLogScreenState extends State<AccountingLogScreen> {
     );
   }
 
-  Widget _buildDropdown(String value, ValueChanged<String?> onChanged) {
+  Widget _buildDropdown(String value, List<String> items, ValueChanged<String?> onChanged) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
@@ -497,7 +502,7 @@ class _AccountingLogScreenState extends State<AccountingLogScreen> {
           style: const TextStyle(color: Color(0xFF4B5563), fontSize: 13, fontWeight: FontWeight.bold),
           icon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF6B7280)),
           onChanged: onChanged,
-          items: [value].map<DropdownMenuItem<String>>((String val) {
+          items: items.map<DropdownMenuItem<String>>((String val) {
             return DropdownMenuItem<String>(
               value: val,
               child: Text(val),
@@ -508,38 +513,6 @@ class _AccountingLogScreenState extends State<AccountingLogScreen> {
     );
   }
 
-  Widget _buildGroupHeader() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: const [
-            Text(
-              '2026 AD',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF111827)),
-            ),
-            SizedBox(height: 2),
-            Text(
-              '15 payments • Rs. 835,200',
-              style: TextStyle(color: Color(0xFF6B7280), fontSize: 12),
-            ),
-          ],
-        ),
-        TextButton(
-          onPressed: () {
-            setState(() {
-              _isCollapsed = !_isCollapsed;
-            });
-          },
-          child: Text(
-            _isCollapsed ? 'EXPAND' : 'COLLAPSE',
-            style: const TextStyle(color: Color(0xFF6B7280), fontSize: 12, fontWeight: FontWeight.bold),
-          ),
-        ),
-      ],
-    );
-  }
 
   Widget _buildLedgerContent(bool isMobile) {
     if (_isLoading) {

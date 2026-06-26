@@ -75,7 +75,17 @@ class LeaseContractModel {
   }
 
   String get statusLabel => status?.toUpperCase() ?? 'DRAFT';
-  bool get isPending => status?.toUpperCase() == 'PENDING';
-  bool get isVerified => status?.toUpperCase() == 'VERIFIED';
+  bool get isPending =>
+      status?.toUpperCase() == 'PENDING' ||
+      status?.toUpperCase() == 'SUBMITTED FOR LANDLORD VERIFICATION';
+  bool get isSubmittedForVerification =>
+      status?.toUpperCase() == 'SUBMITTED FOR LANDLORD VERIFICATION';
+  bool get isVerified =>
+      status?.toUpperCase() == 'VERIFIED' ||
+      status?.toUpperCase() == 'VERIFIED BY LANDLORD';
   bool get isSigned => status?.toUpperCase() == 'SIGNED';
+  bool get isSentToAgent => status?.toUpperCase() == 'SENT TO AGENT';
+  bool get isRejected =>
+      status?.toUpperCase() == 'REJECTED' ||
+      status?.toUpperCase() == 'REJECTED NEEDS REVISION';
 }

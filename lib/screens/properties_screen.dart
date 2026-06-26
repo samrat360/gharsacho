@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'register_property_screen.dart';
+import 'edit_property_screen.dart';
 import 'login_screen.dart';
 import '../services/property_service.dart';
 import '../services/auth_service.dart';
 import '../models/property_model.dart';
 import '../core/api_exception.dart';
+import '../widgets/current_date_display.dart';
 
 class PropertiesScreen extends StatefulWidget {
   final bool embedMode;
@@ -255,27 +257,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
         children: [
           const Icon(Icons.calendar_today_outlined, color: Color(0xFF6B7280), size: 20),
           const SizedBox(width: 8),
-          const Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Tuesday, June 16, 2026',
-                style: TextStyle(
-                  color: Color(0xFF111827),
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                ),
-              ),
-              Text(
-                'Ashadh 2, 2083 BS',
-                style: TextStyle(
-                  color: Color(0xFF6B7280),
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
+          const CurrentDateDisplay(),
           const Spacer(),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -339,9 +321,9 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Column(
+            const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
+              children: [
                 Text(
                   'Properties',
                   style: TextStyle(
@@ -413,7 +395,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
             padding: const EdgeInsets.all(48),
             child: Column(
               children: [
-                Icon(Icons.error_outline, color: Color(0xFFEF4444), size: 48),
+                const Icon(Icons.error_outline, color: Color(0xFFEF4444), size: 48),
                 const SizedBox(height: 16),
                 Text(_error!, style: const TextStyle(color: Color(0xFF6B7280))),
                 const SizedBox(height: 16),
@@ -489,12 +471,26 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
   }
 
   Widget _buildPropertyCardsGrid(bool isDesktop, bool isTablet, bool isMobile) {
-    final cards = _properties.map((property) => _buildPropertyCard(
-      propertyName: property.name,
-      location: property.location,
-      totalUnits: property.totalUnits.toString(),
-      addedOn: property.formattedDate,
-      classification: property.classification,
+    final cards = _properties.map((property) => GestureDetector(
+      onTap: () async {
+        final result = await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => EditPropertyScreen(property: property),
+          ),
+        );
+        if (result == true) {
+          _currentPage = 1;
+          _loadProperties();
+        }
+      },
+      child: _buildPropertyCard(
+        propertyName: property.name,
+        location: property.location,
+        totalUnits: property.totalUnits.toString(),
+        addedOn: property.formattedDate,
+        classification: property.classification,
+      ),
     )).toList();
 
     if (isMobile) {
@@ -528,145 +524,148 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
     required String addedOn,
     required String classification,
   }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.02),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Top Icon Area
-          Expanded(
-            flex: 6,
-            child: Stack(
-              children: [
-                Center(
-                  child: Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-                    ),
-                    child: const Icon(
-                      Icons.domain,
-                      color: Color(0xFF1E293B),
-                      size: 48,
-                    ),
-                  ),
-                ),
-                Positioned(
-                  top: 16,
-                  right: 16,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFF0F2),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      classification,
-                      style: const TextStyle(
-                        color: Color(0xFFE11D48),
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+    return SizedBox(
+      height: 240,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFE5E7EB)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.02),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
             ),
-          ),
-          const Divider(height: 1, color: Color(0xFFE5E7EB)),
-          // Bottom Description Area
-          Expanded(
-            flex: 5,
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Top Icon Area
+            Expanded(
+              flex: 6,
+              child: Stack(
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        propertyName,
+                  Center(
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFF8FAFC),
+                        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+                      ),
+                      child: const Icon(
+                        Icons.domain,
+                        color: Color(0xFF1E293B),
+                        size: 48,
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 16,
+                    right: 16,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFF0F2),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        classification,
                         style: const TextStyle(
-                          fontSize: 16,
+                          color: Color(0xFFE11D48),
+                          fontSize: 10,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF111827),
                         ),
                       ),
-                      const Icon(Icons.edit_note, color: Color(0xFF3B82F6), size: 20),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      const Icon(Icons.location_on_outlined, color: Color(0xFF6B7280), size: 16),
-                      const SizedBox(width: 4),
-                      Text(
-                        location,
-                        style: const TextStyle(
-                          color: Color(0xFF6B7280),
-                          fontSize: 13,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'TOTAL UNITS',
-                            style: TextStyle(color: Color(0xFF6B7280), fontSize: 9, fontWeight: FontWeight.bold),
-                          ),
-                          const SizedBox(height: 4),
-                          Row(
-                            children: [
-                              const Icon(Icons.layers_outlined, color: Color(0xFF10B981), size: 14),
-                              const SizedBox(width: 4),
-                              Text(
-                                totalUnits,
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF111827)),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'ADDED ON',
-                            style: TextStyle(color: Color(0xFF6B7280), fontSize: 9, fontWeight: FontWeight.bold),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            addedOn,
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF111827)),
-                          ),
-                        ],
-                      ),
-                    ],
+                    ),
                   ),
                 ],
               ),
             ),
-          ),
-        ],
+            const Divider(height: 1, color: Color(0xFFE5E7EB)),
+            // Bottom Description Area
+            Expanded(
+              flex: 5,
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          propertyName,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF111827),
+                          ),
+                        ),
+                        const Icon(Icons.edit_note, color: Color(0xFF3B82F6), size: 20),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        const Icon(Icons.location_on_outlined, color: Color(0xFF6B7280), size: 16),
+                        const SizedBox(width: 4),
+                        Text(
+                          location,
+                          style: const TextStyle(
+                            color: Color(0xFF6B7280),
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'TOTAL UNITS',
+                              style: TextStyle(color: Color(0xFF6B7280), fontSize: 9, fontWeight: FontWeight.bold),
+                            ),
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                const Icon(Icons.layers_outlined, color: Color(0xFF10B981), size: 14),
+                                const SizedBox(width: 4),
+                                Text(
+                                  totalUnits,
+                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF111827)),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'ADDED ON',
+                              style: TextStyle(color: Color(0xFF6B7280), fontSize: 9, fontWeight: FontWeight.bold),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              addedOn,
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF111827)),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

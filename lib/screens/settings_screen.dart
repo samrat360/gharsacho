@@ -3,6 +3,7 @@ import 'login_screen.dart';
 import '../services/landlord_service.dart';
 import '../services/auth_service.dart';
 import '../core/api_exception.dart';
+import '../widgets/current_date_display.dart';
 
 class SettingsScreen extends StatefulWidget {
   final bool embedMode;
@@ -384,27 +385,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         children: [
           const Icon(Icons.calendar_today_outlined, color: Color(0xFF6B7280), size: 20),
           const SizedBox(width: 8),
-          const Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Tuesday, June 16, 2026',
-                style: TextStyle(
-                  color: Color(0xFF111827),
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                ),
-              ),
-              Text(
-                'Ashadh 2, 2083 BS',
-                style: TextStyle(
-                  color: Color(0xFF6B7280),
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
+          const CurrentDateDisplay(),
           const Spacer(),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -464,9 +445,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Title block
-        Column(
+        const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: const [
+          children: [
             Text(
               'Account Settings',
               style: TextStyle(
@@ -594,8 +575,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: const [
+        const Row(
+          children: [
             Icon(Icons.person_outline, color: Color(0xFFEF4444), size: 20),
             SizedBox(width: 8),
             Text(
@@ -663,8 +644,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: const [
+        const Row(
+          children: [
             Icon(Icons.credit_card_outlined, color: Color(0xFFEF4444), size: 20),
             SizedBox(width: 8),
             Text(
@@ -760,8 +741,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: const [
+        const Row(
+          children: [
             Icon(Icons.vpn_key_outlined, color: Color(0xFFEF4444), size: 20),
             SizedBox(width: 8),
             Text(
@@ -799,8 +780,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: const [
+        const Row(
+          children: [
             Icon(Icons.delete_forever_outlined, color: Color(0xFFEF4444), size: 20),
             SizedBox(width: 8),
             Text(
@@ -817,15 +798,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
             borderRadius: BorderRadius.circular(8),
             border: Border.all(color: const Color(0xFFFEB2B2)),
           ),
-          child: Row(
+          child: const Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.error_outline, color: Color(0xFFE53E3E), size: 20),
-              const SizedBox(width: 12),
+              Icon(Icons.error_outline, color: Color(0xFFE53E3E), size: 20),
+              SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
+                  children: [
                     Text(
                       'IRREVERSIBLE ACTION WARNING',
                       style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFFC53030), fontSize: 11, letterSpacing: 0.5),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/current_date_display.dart';
 
 class RegisterTenantScreen extends StatefulWidget {
   const RegisterTenantScreen({super.key});
@@ -79,9 +80,9 @@ class _RegisterTenantScreenState extends State<RegisterTenantScreen> {
                         // Back Link
                         GestureDetector(
                           onTap: () => Navigator.pop(context),
-                          child: Row(
+                          child: const Row(
                             mainAxisSize: MainAxisSize.min,
-                            children: const [
+                            children: [
                               Icon(Icons.arrow_back, size: 16, color: Color(0xFF4B5563)),
                               SizedBox(width: 8),
                               Text(
@@ -193,6 +194,10 @@ class _RegisterTenantScreenState extends State<RegisterTenantScreen> {
                     setState(() {
                       _selectedIndex = index;
                     });
+                    final scaffold = Scaffold.maybeOf(context);
+                    if (scaffold != null && scaffold.isDrawerOpen) {
+                      scaffold.closeDrawer();
+                    }
                   },
                 ),
               );
@@ -212,6 +217,10 @@ class _RegisterTenantScreenState extends State<RegisterTenantScreen> {
               ),
             ),
             onTap: () {
+              final scaffold = Scaffold.maybeOf(context);
+              if (scaffold != null && scaffold.isDrawerOpen) {
+                scaffold.closeDrawer();
+              }
               Navigator.popUntil(context, (route) => route.isFirst);
             },
           ),
@@ -232,27 +241,7 @@ class _RegisterTenantScreenState extends State<RegisterTenantScreen> {
         children: [
           const Icon(Icons.calendar_today_outlined, color: Color(0xFF6B7280), size: 20),
           const SizedBox(width: 8),
-          const Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Tuesday, June 16, 2026',
-                style: TextStyle(
-                  color: Color(0xFF111827),
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                ),
-              ),
-              Text(
-                'Ashadh 2, 2083 BS',
-                style: TextStyle(
-                  color: Color(0xFF6B7280),
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
+          const CurrentDateDisplay(),
           const Spacer(),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -324,10 +313,10 @@ class _RegisterTenantScreenState extends State<RegisterTenantScreen> {
           ),
         ),
         const SizedBox(width: 16),
-        Expanded(
+        const Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: const [
+            children: [
               Text(
                 'Register New Tenant',
                 style: TextStyle(
@@ -355,8 +344,8 @@ class _RegisterTenantScreenState extends State<RegisterTenantScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: const [
+        const Row(
+          children: [
             Icon(Icons.person_outline, color: Color(0xFF10B981), size: 20),
             SizedBox(width: 8),
             Text(
@@ -410,8 +399,8 @@ class _RegisterTenantScreenState extends State<RegisterTenantScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: const [
+        const Row(
+          children: [
             Icon(Icons.vpn_key_outlined, color: Color(0xFFF59E0B), size: 20),
             SizedBox(width: 8),
             Text(

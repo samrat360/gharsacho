@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'screens/login_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'core/token_storage.dart';
@@ -19,7 +20,6 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        fontFamily: 'Roboto',
         colorScheme: const ColorScheme(
           brightness: Brightness.light,
           primary: Color(0xFFD81B60),
@@ -36,21 +36,23 @@ class MyApp extends StatelessWidget {
         scaffoldBackgroundColor: const Color(0xFFFAFAFA),
 
         // ── Typography ──────────────────────────────────────────────────────
-        textTheme: const TextTheme(
-          displayLarge: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: -0.5, color: Color(0xFF111827)),
-          displayMedium: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, letterSpacing: -0.3, color: Color(0xFF111827)),
-          headlineLarge: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Color(0xFF111827)),
-          headlineMedium: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
-          headlineSmall: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
-          titleLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
-          titleMedium: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF111827)),
-          titleSmall: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF374151)),
-          bodyLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.w400, color: Color(0xFF1E1012), height: 1.5),
-          bodyMedium: TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: Color(0xFF374151), height: 1.5),
-          bodySmall: TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: Color(0xFF6B7280), height: 1.4),
-          labelLarge: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: 0.3),
-          labelMedium: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: Color(0xFF4B5563)),
-          labelSmall: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8, color: Color(0xFF6B7280)),
+        textTheme: GoogleFonts.plusJakartaSansTextTheme(
+          const TextTheme(
+            displayLarge: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: -0.5, color: Color(0xFF111827)),
+            displayMedium: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, letterSpacing: -0.3, color: Color(0xFF111827)),
+            headlineLarge: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Color(0xFF111827)),
+            headlineMedium: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
+            headlineSmall: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
+            titleLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
+            titleMedium: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF111827)),
+            titleSmall: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF374151)),
+            bodyLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.w400, color: Color(0xFF1E1012), height: 1.5),
+            bodyMedium: TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: Color(0xFF374151), height: 1.5),
+            bodySmall: TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: Color(0xFF6B7280), height: 1.4),
+            labelLarge: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: 0.3),
+            labelMedium: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: Color(0xFF4B5563)),
+            labelSmall: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8, color: Color(0xFF6B7280)),
+          ),
         ),
 
         // ── Input Fields ────────────────────────────────────────────────────

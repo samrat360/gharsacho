@@ -76,7 +76,6 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   @override
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
@@ -118,11 +117,11 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: Stack(
                             alignment: Alignment.center,
                             children: [
-                              Positioned(
+                              const Positioned(
                                 top: 10,
                                 child: Icon(
                                   Icons.roofing_rounded,
-                                  color: const Color(0xFFD81B60),
+                                  color: Color(0xFFD81B60),
                                   size: 32,
                                 ),
                               ),
@@ -137,11 +136,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 ),
                               ),
-                              Positioned(
+                              const Positioned(
                                 bottom: 12,
                                 child: Icon(
                                   Icons.vpn_key_rounded,
-                                  color: const Color(0xFFD81B60),
+                                  color: Color(0xFFD81B60),
                                   size: 16,
                                 ),
                               ),
@@ -154,9 +153,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 24),
 
                   // ── Brand Title ────────────────────────────────────────────
-                  Row(
+                  const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
+                    children: [
                       Text(
                         'Ghar',
                         style: TextStyle(
@@ -317,9 +316,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                 strokeWidth: 2.5,
                               ),
                             )
-                          : Row(
+                          : const Row(
                               mainAxisAlignment: MainAxisAlignment.center,
-                              children: const [
+                              children: [
                                 Text(
                                   'SIGN IN',
                                   style: TextStyle(

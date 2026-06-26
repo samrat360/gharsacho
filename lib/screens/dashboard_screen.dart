@@ -3,6 +3,7 @@ import 'register_property_screen.dart';
 import 'register_tenant_screen.dart';
 import 'subscription_screen.dart';
 import 'properties_screen.dart';
+import 'rental_screen.dart';
 import 'tenants_screen.dart';
 import 'partnership_requests_screen.dart';
 import 'lease_contracts_screen.dart';
@@ -14,8 +15,11 @@ import 'login_screen.dart';
 import '../services/landlord_service.dart';
 import '../services/auth_service.dart';
 import '../models/dashboard_stats_model.dart';
+import '../models/subscription_model.dart';
 import '../models/user_model.dart';
+import '../services/subscription_service.dart';
 import '../core/api_exception.dart';
+import '../widgets/current_date_display.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -28,6 +32,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   int _selectedIndex = 0;
   DashboardStats? _stats;
   UserModel? _user;
+  SubscriptionStatusModel? _subscriptionStatus;
   bool _isLoading = true;
   String? _error;
 
@@ -47,10 +52,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
         LandlordService.getDashboardStats(),
         AuthService.getCachedUser(),
       ]);
+      SubscriptionStatusModel? status;
+      try {
+        status = await SubscriptionService.getMyStatus();
+      } catch (_) {
+        // Safe fallback if call fails (no subscription active yet)
+      }
       if (!mounted) return;
       setState(() {
         _stats = results[0] as DashboardStats;
         _user = results[1] as UserModel?;
+        _subscriptionStatus = status;
         _isLoading = false;
       });
     } on ApiException catch (e) {
@@ -206,7 +218,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ? const SubscriptionScreen(embedMode: true)
                         : _selectedIndex == 2
                             ? const PropertiesScreen(embedMode: true)
-                            : _selectedIndex == 4
+                            : _selectedIndex == 3
+                                ? const RentalScreen(embedMode: true)
+                                : _selectedIndex == 4
                                 ? const TenantsScreen(embedMode: true)
                                 : _selectedIndex == 5
                                     ? const PartnershipRequestsScreen(embedMode: true)
@@ -225,7 +239,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                                             children: [
                                                               _buildPageHeader(isMobile),
                                                               const SizedBox(height: 24),
-                                                              _buildQuarterlyPlanBanner(isMobile),
+                                                              _buildActivePlanBanner(isMobile),
                                                               const SizedBox(height: 24),
                                                               _buildStatCards(isDesktop, isTablet, isMobile),
                                                               const SizedBox(height: 24),
@@ -307,6 +321,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     setState(() {
                       _selectedIndex = index;
                     });
+                    final scaffold = Scaffold.maybeOf(context);
+                    if (scaffold != null && scaffold.isDrawerOpen) {
+                      scaffold.closeDrawer();
+                    }
                   },
                 ),
               );
@@ -327,6 +345,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ),
             onTap: () {
+              final scaffold = Scaffold.maybeOf(context);
+              if (scaffold != null && scaffold.isDrawerOpen) {
+                scaffold.closeDrawer();
+              }
               _handleSignOut();
             },
           ),
@@ -347,27 +369,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         children: [
           const Icon(Icons.calendar_today_outlined, color: Color(0xFF6B7280), size: 20),
           const SizedBox(width: 8),
-          const Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Tuesday, June 16, 2026',
-                style: TextStyle(
-                  color: Color(0xFF111827),
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                ),
-              ),
-              Text(
-                'Ashadh 2, 2083 BS',
-                style: TextStyle(
-                  color: Color(0xFF6B7280),
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
+          const CurrentDateDisplay(),
           const Spacer(),
           // Nepali / English toggle
           Container(
@@ -426,9 +428,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildPageHeader(bool isMobile) {
-    final titleWidget = Column(
+    const titleWidget = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: const [
+      children: [
         Text(
           'Portfolio Summary',
           style: TextStyle(
@@ -515,11 +517,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildQuarterlyPlanBanner(bool isMobile) {
+  Widget _buildActivePlanBanner(bool isMobile) {
+    final planName = _subscriptionStatus?.planName ?? 'No Active Plan';
+    final isActive = _subscriptionStatus?.isActive ?? false;
+    final validUntil = _subscriptionStatus?.endDate ?? 'N/A';
+    final remainingDays = _subscriptionStatus?.daysRemaining?.toString() ?? '0';
+
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: const Color(0xFF171B26), // Very dark blue/black
+        gradient: const LinearGradient(
+          colors: [Color(0xFFD81B60), Color(0xFFAD1457)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -531,8 +542,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             children: [
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
-                  Text(
+                children: [
+                  const Text(
                     'ACTIVE PLAN',
                     style: TextStyle(
                       color: Color(0xFF9CA3AF),
@@ -541,10 +552,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       letterSpacing: 1.0,
                     ),
                   ),
-                  SizedBox(height: 4),
+                  const SizedBox(height: 4),
                   Text(
-                    'Quarterly Plan',
-                    style: TextStyle(
+                    planName,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -555,16 +566,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF065F46), // Dark green background
+                  color: isActive ? const Color(0xFF065F46) : const Color(0xFF991B1B),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
-                  children: const [
-                    Icon(Icons.circle, color: Color(0xFF34D399), size: 8),
-                    SizedBox(width: 4),
+                  children: [
+                    Icon(Icons.circle, color: isActive ? const Color(0xFF34D399) : const Color(0xFFF87171), size: 8),
+                    const SizedBox(width: 4),
                     Text(
-                      'ACTIVE',
-                      style: TextStyle(color: Color(0xFF34D399), fontSize: 10, fontWeight: FontWeight.bold),
+                      isActive ? 'ACTIVE' : 'INACTIVE',
+                      style: TextStyle(color: isActive ? const Color(0xFF34D399) : const Color(0xFFF87171), fontSize: 10, fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
@@ -576,9 +587,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildPlanInfo('VALID UNTIL', '9/3/2026'),
+                _buildPlanInfo('VALID UNTIL', validUntil),
                 const SizedBox(height: 16),
-                _buildPlanInfo('REMAINING', '79 Days'),
+                _buildPlanInfo('REMAINING', '$remainingDays Days'),
                 const SizedBox(height: 16),
                 _buildManageButton(),
               ],
@@ -587,8 +598,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildPlanInfo('VALID UNTIL', '9/3/2026'),
-                _buildPlanInfo('REMAINING', '79 Days'),
+                _buildPlanInfo('VALID UNTIL', validUntil),
+                _buildPlanInfo('REMAINING', '$remainingDays Days'),
                 _buildManageButton(),
               ],
             ),
@@ -596,30 +607,35 @@ class _DashboardScreenState extends State<DashboardScreen> {
           // Progress Bar
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: const [
-              Text('Usage Progress', style: TextStyle(color: Color(0xFF9CA3AF), fontSize: 10)),
-              Text('80% Remaining', style: TextStyle(color: Color(0xFF9CA3AF), fontSize: 10)),
+            children: [
+              const Text('Usage Progress', style: TextStyle(color: Color(0xFF9CA3AF), fontSize: 10)),
+              Text('$remainingDays Days Remaining', style: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 10)),
             ],
           ),
           const SizedBox(height: 8),
-          Stack(
-            children: [
-              Container(
-                height: 6,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF374151),
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              ),
-              Container(
-                height: 6,
-                width: MediaQuery.of(context).size.width * 0.4, // placeholder width
-                decoration: BoxDecoration(
-                  color: const Color(0xFF6366F1), // Indigo
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              ),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final progress = _subscriptionStatus?.usageProgress ?? 0.0;
+              return Stack(
+                children: [
+                  Container(
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF374151),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                  Container(
+                    height: 6,
+                    width: constraints.maxWidth * progress,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF6366F1), // Indigo
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ],
       ),
@@ -824,58 +840,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildBottomSection(bool isDesktop) {
-    final chartSection = Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Rental Income Trend',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF111827),
-            ),
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            'Monthly overview of collected rent and pending dues.',
-            style: TextStyle(
-              color: Color(0xFF6B7280),
-              fontSize: 12,
-            ),
-          ),
-          const SizedBox(height: 24),
-          // Placeholder for the chart
-          Container(
-            height: 200,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  const Color(0xFFFCA5A5).withOpacity(0.3),
-                  Colors.white.withOpacity(0.0),
-                ],
-              ),
-            ),
-            child: const Center(
-              child: Text(
-                '[Chart Visualisation Placeholder]',
-                style: TextStyle(color: Color(0xFF9CA3AF)),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-
-    final linksSection = Container(
+    return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -893,59 +858,65 @@ class _DashboardScreenState extends State<DashboardScreen> {
               color: Color(0xFF111827),
             ),
           ),
-          const SizedBox(height: 16),
-          _buildQuickLink(Icons.business, 'View All Properties', const Color(0xFFFEE2E2), const Color(0xFFEF4444)),
-          _buildQuickLink(Icons.people_outline, 'Active Tenants', const Color(0xFFFCE7F3), const Color(0xFFEC4899)),
-          _buildQuickLink(Icons.attach_money, 'Financial Accounting', const Color(0xFFFEF3C7), const Color(0xFFF59E0B)),
+          const SizedBox(height: 24),
+          _buildQuickLink(
+            Icons.business,
+            'View All Properties',
+            const Color(0xFFFEE2E2),
+            const Color(0xFFEF4444),
+            () => setState(() => _selectedIndex = 2),
+          ),
+          _buildQuickLink(
+            Icons.people_outline,
+            'Active Tenants',
+            const Color(0xFFFCE7F3),
+            const Color(0xFFEC4899),
+            () => setState(() => _selectedIndex = 4),
+          ),
+          _buildQuickLink(
+            Icons.attach_money,
+            'Financial Accounting',
+            const Color(0xFFFEF3C7),
+            const Color(0xFFF59E0B),
+            () => setState(() => _selectedIndex = 8),
+          ),
         ],
       ),
     );
-
-    if (isDesktop) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(flex: 2, child: chartSection),
-          const SizedBox(width: 24),
-          Expanded(flex: 1, child: linksSection),
-        ],
-      );
-    }
-
-    return Column(
-      children: [
-        chartSection,
-        const SizedBox(height: 24),
-        linksSection,
-      ],
-    );
   }
 
-  Widget _buildQuickLink(IconData icon, String title, Color bg, Color iconColor) {
+  Widget _buildQuickLink(IconData icon, String title, Color bg, Color iconColor, VoidCallback onTap) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16.0),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: bg,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(icon, color: iconColor, size: 20),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF4B5563),
+      padding: const EdgeInsets.only(bottom: 12.0),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: bg,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(icon, color: iconColor, size: 20),
               ),
-            ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF4B5563),
+                  ),
+                ),
+              ),
+              const Icon(Icons.arrow_outward, color: Color(0xFF9CA3AF), size: 18),
+            ],
           ),
-          const Icon(Icons.arrow_outward, color: Color(0xFF9CA3AF), size: 18),
-        ],
+        ),
       ),
     );
   }

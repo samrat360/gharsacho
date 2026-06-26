@@ -2,7 +2,7 @@
 class ApiConfig {
   /// Base URL for all API requests.
   /// Change this to your staging/production URL.
-  static const String baseUrl = 'https://api.gharsacho.com';
+  static const String baseUrl = 'https://test.bharosanetwork.com';
 
   /// Default request timeout.
   static const Duration timeout = Duration(seconds: 30);

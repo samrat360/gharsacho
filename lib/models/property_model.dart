@@ -82,6 +82,7 @@ class UnitModel {
   final Map<String, dynamic>? unitDetails;
   final Map<String, dynamic>? assignedAgent;
   final String? status;
+  final bool _isOccupiedFlag;
 
   UnitModel({
     required this.id,
@@ -91,7 +92,8 @@ class UnitModel {
     this.unitDetails,
     this.assignedAgent,
     this.status,
-  });
+    bool isOccupiedFlag = false,
+  }) : _isOccupiedFlag = isOccupiedFlag;
 
   factory UnitModel.fromJson(Map<String, dynamic> json) {
     return UnitModel(
@@ -102,6 +104,7 @@ class UnitModel {
       unitDetails: json['unitDetails'] as Map<String, dynamic>?,
       assignedAgent: json['assignedAgent'] as Map<String, dynamic>?,
       status: json['status'] as String?,
+      isOccupiedFlag: json['isOccupied'] as bool? ?? json['hasTenant'] as bool? ?? (json['tenant'] != null || json['activeLease'] != null),
     );
   }
 
@@ -115,5 +118,5 @@ class UnitModel {
   }
 
   String get agentName => assignedAgent?['fullName'] as String? ?? 'N/A';
-  bool get isOccupied => status == 'OCCUPIED';
+  bool get isOccupied => _isOccupiedFlag || status?.toUpperCase() == 'OCCUPIED';
 }

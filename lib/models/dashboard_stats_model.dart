@@ -45,25 +45,23 @@ class DashboardStats {
   String get formattedPendingDues => _formatCurrency(pendingDues);
 
   static String _formatCurrency(double amount) {
-    if (amount >= 1000000) {
-      return 'Rs. ${(amount / 1000000).toStringAsFixed(1)}M';
-    } else if (amount >= 1000) {
-      final formatted = amount.toStringAsFixed(0);
-      final result = StringBuffer();
-      int count = 0;
-      for (int i = formatted.length - 1; i >= 0; i--) {
-        result.write(formatted[i]);
-        count++;
-        if (count == 3 && i > 0) {
-          result.write(',');
-          count = 0;
-        } else if (count > 3 && (count - 3) % 2 == 0 && i > 0) {
-          result.write(',');
-        }
+    final parts = amount.toStringAsFixed(2).split('.');
+    final intPart = parts[0];
+    final decPart = parts[1];
+
+    final result = StringBuffer();
+    int count = 0;
+    for (int i = intPart.length - 1; i >= 0; i--) {
+      result.write(intPart[i]);
+      count++;
+      if (count == 3 && i > 0) {
+        result.write(',');
+      } else if (count > 3 && (count - 3) % 2 == 0 && i > 0) {
+        result.write(',');
       }
-      return 'Rs. ${result.toString().split('').reversed.join()}';
     }
-    return 'Rs. ${amount.toStringAsFixed(0)}';
+    final formattedInt = result.toString().split('').reversed.join();
+    return 'Rs. $formattedInt.$decPart';
   }
 }
 

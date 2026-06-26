@@ -3,6 +3,7 @@ import '../services/partnership_service.dart';
 import '../models/partnership_model.dart';
 import '../core/api_exception.dart';
 import '../services/auth_service.dart';
+import '../widgets/current_date_display.dart';
 
 class PartnershipRequestsScreen extends StatefulWidget {
   final bool embedMode;
@@ -21,7 +22,7 @@ class _PartnershipRequestsScreenState extends State<PartnershipRequestsScreen> {
   List<PartnershipRequestModel> _requests = [];
   bool _isLoading = true;
   String? _error;
-  int _currentPage = 1;
+  final int _currentPage = 1;
   int _totalPages = 1;
 
   @override
@@ -263,27 +264,7 @@ class _PartnershipRequestsScreenState extends State<PartnershipRequestsScreen> {
         children: [
           const Icon(Icons.calendar_today_outlined, color: Color(0xFF6B7280), size: 20),
           const SizedBox(width: 8),
-          const Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Tuesday, June 16, 2026',
-                style: TextStyle(
-                  color: Color(0xFF111827),
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                ),
-              ),
-              Text(
-                'Ashadh 2, 2083 BS',
-                style: TextStyle(
-                  color: Color(0xFF6B7280),
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
+          const CurrentDateDisplay(),
           const Spacer(),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -343,9 +324,9 @@ class _PartnershipRequestsScreenState extends State<PartnershipRequestsScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Title block
-        Column(
+        const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: const [
+          children: [
             Text(
               'Partnership Requests',
               style: TextStyle(
@@ -601,6 +582,62 @@ class _PartnershipRequestsScreenState extends State<PartnershipRequestsScreen> {
               ),
             ],
           ),
+          const SizedBox(height: 16),
+          const Divider(height: 1, color: Color(0xFFE5E7EB)),
+          const SizedBox(height: 16),
+          
+          // Contact Info
+          Row(
+            children: [
+              const Icon(Icons.phone, size: 14, color: Color(0xFF9CA3AF)),
+              const SizedBox(width: 6),
+              Text(request.tenantPhone ?? 'N/A', style: const TextStyle(fontSize: 12, color: Color(0xFF4B5563))),
+              const SizedBox(width: 16),
+              const Icon(Icons.email, size: 14, color: Color(0xFF9CA3AF)),
+              const SizedBox(width: 6),
+              Expanded(child: Text(request.tenantEmail ?? 'N/A', style: const TextStyle(fontSize: 12, color: Color(0xFF4B5563)), overflow: TextOverflow.ellipsis)),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.location_on, size: 14, color: Color(0xFF9CA3AF)),
+              const SizedBox(width: 6),
+              Expanded(child: Text(request.tenantAddress ?? 'N/A', style: const TextStyle(fontSize: 12, color: Color(0xFF4B5563)))),
+            ]
+          ),
+          
+          const SizedBox(height: 16),
+          const Divider(height: 1, color: Color(0xFFE5E7EB)),
+          const SizedBox(height: 16),
+
+          // Proposal Details
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('PROPOSED RENT', style: TextStyle(color: Color(0xFF6B7280), fontSize: 11, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 4),
+                    Text(request.monthlyRent != null ? 'Rs. ${request.monthlyRent}' : 'N/A', style: const TextStyle(color: Color(0xFF059669), fontSize: 13, fontWeight: FontWeight.bold)),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('MOVE-IN DATE', style: TextStyle(color: Color(0xFF6B7280), fontSize: 11, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 4),
+                    Text(request.proposedMoveIn != null ? request.proposedMoveIn!.split('T')[0] : 'N/A', style: const TextStyle(color: Color(0xFF111827), fontSize: 13, fontWeight: FontWeight.w500)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+
           if (request.notes != null && request.notes!.isNotEmpty) ...[
             const SizedBox(height: 16),
             Container(

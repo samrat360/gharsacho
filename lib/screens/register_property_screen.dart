@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/current_date_display.dart';
 
 class RegisterPropertyScreen extends StatefulWidget {
   const RegisterPropertyScreen({super.key});
@@ -11,6 +12,11 @@ class _RegisterPropertyScreenState extends State<RegisterPropertyScreen> {
   int _selectedIndex = 2; // Selected Properties tab by default
   bool _enableVat = false;
   String _propertyClassification = 'Residential (Homes/Flats)';
+
+  final TextEditingController _propertyNameController = TextEditingController();
+  final TextEditingController _locationController = TextEditingController();
+  final TextEditingController _descriptionController = TextEditingController();
+  final List<Map<String, dynamic>> _units = [];
 
   final List<Map<String, dynamic>> _menuItems = [
     {'icon': Icons.dashboard_outlined, 'title': 'Dashboard'},
@@ -77,9 +83,9 @@ class _RegisterPropertyScreenState extends State<RegisterPropertyScreen> {
                         // Back to Properties Link
                         GestureDetector(
                           onTap: () => Navigator.pop(context),
-                          child: Row(
+                          child: const Row(
                             mainAxisSize: MainAxisSize.min,
-                            children: const [
+                            children: [
                               Icon(Icons.arrow_back, size: 16, color: Color(0xFF4B5563)),
                               SizedBox(width: 8),
                               Text(
@@ -191,6 +197,10 @@ class _RegisterPropertyScreenState extends State<RegisterPropertyScreen> {
                     setState(() {
                       _selectedIndex = index;
                     });
+                    final scaffold = Scaffold.maybeOf(context);
+                    if (scaffold != null && scaffold.isDrawerOpen) {
+                      scaffold.closeDrawer();
+                    }
                   },
                 ),
               );
@@ -210,6 +220,10 @@ class _RegisterPropertyScreenState extends State<RegisterPropertyScreen> {
               ),
             ),
             onTap: () {
+              final scaffold = Scaffold.maybeOf(context);
+              if (scaffold != null && scaffold.isDrawerOpen) {
+                scaffold.closeDrawer();
+              }
               Navigator.popUntil(context, (route) => route.isFirst);
             },
           ),
@@ -230,27 +244,7 @@ class _RegisterPropertyScreenState extends State<RegisterPropertyScreen> {
         children: [
           const Icon(Icons.calendar_today_outlined, color: Color(0xFF6B7280), size: 20),
           const SizedBox(width: 8),
-          const Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Tuesday, June 16, 2026',
-                style: TextStyle(
-                  color: Color(0xFF111827),
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                ),
-              ),
-              Text(
-                'Ashadh 2, 2083 BS',
-                style: TextStyle(
-                  color: Color(0xFF6B7280),
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
+          const CurrentDateDisplay(),
           const Spacer(),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -322,10 +316,10 @@ class _RegisterPropertyScreenState extends State<RegisterPropertyScreen> {
           ),
         ),
         const SizedBox(width: 16),
-        Expanded(
+        const Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: const [
+            children: [
               Text(
                 'Register New Property',
                 style: TextStyle(
@@ -366,24 +360,24 @@ class _RegisterPropertyScreenState extends State<RegisterPropertyScreen> {
         if (isMobile)
           Column(
             children: [
-              _buildInputField('Property Name', 'e.g. Sunrise Apartments'),
+              _buildInputField('Property Name', 'e.g. Sunrise Apartments', Icons.business, _propertyNameController),
               const SizedBox(height: 20),
-              _buildInputField('Location Address', 'e.g. Baneshwor, Kathmandu'),
+              _buildInputField('Location Address', 'e.g. Baneshwor, Kathmandu', Icons.location_on, _locationController),
             ],
           )
         else
           Row(
             children: [
-              Expanded(child: _buildInputField('Property Name', 'e.g. Sunrise Apartments')),
+              Expanded(child: _buildInputField('Property Name', 'e.g. Sunrise Apartments', Icons.business, _propertyNameController)),
               const SizedBox(width: 24),
-              Expanded(child: _buildInputField('Location Address', 'e.g. Baneshwor, Kathmandu')),
+              Expanded(child: _buildInputField('Location Address', 'e.g. Baneshwor, Kathmandu', Icons.location_on, _locationController)),
             ],
           ),
         const SizedBox(height: 20),
-        _buildInputField('Description (Optional)', 'Provide details about the property\'s features...', maxLines: 4),
-        const SizedBox(height: 20),
+        _buildInputField('Description (Optional)', 'Provide details about the property\'s features...', Icons.description, _descriptionController, maxLines: 3),
+        const SizedBox(height: 24),
         
-        // Property Classification Dropdown
+        // Property Classification Selectable Cards
         const Text(
           'Property Classification',
           style: TextStyle(
@@ -392,56 +386,59 @@ class _RegisterPropertyScreenState extends State<RegisterPropertyScreen> {
             color: Color(0xFF374151),
           ),
         ),
-        const SizedBox(height: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFE5E7EB)),
+        const SizedBox(height: 12),
+        if (isMobile)
+          Column(
+            children: [
+              _buildClassificationCard('Residential (Homes/Flats)', Icons.home, 'Residential', 'Homes, flats, apartments', true),
+              const SizedBox(height: 12),
+              _buildClassificationCard('Commercial (Shops/Offices)', Icons.storefront, 'Commercial', 'Shops, office spaces', true),
+              const SizedBox(height: 12),
+              _buildClassificationCard('Mixed Use', Icons.business_center, 'Mixed Use', 'Combined use spaces', true),
+            ],
+          )
+        else
+          Row(
+            children: [
+              _buildClassificationCard('Residential (Homes/Flats)', Icons.home, 'Residential', 'Homes, flats, apartments', false),
+              const SizedBox(width: 16),
+              _buildClassificationCard('Commercial (Shops/Offices)', Icons.storefront, 'Commercial', 'Shops, office spaces', false),
+              const SizedBox(width: 16),
+              _buildClassificationCard('Mixed Use', Icons.business_center, 'Mixed Use', 'Combined use spaces', false),
+            ],
           ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
-              value: _propertyClassification,
-              isExpanded: true,
-              style: const TextStyle(color: Color(0xFF111827), fontSize: 14, fontWeight: FontWeight.w500),
-              icon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF6B7280)),
-              onChanged: (String? newValue) {
-                if (newValue != null) {
-                  setState(() {
-                    _propertyClassification = newValue;
-                  });
-                }
-              },
-              items: <String>[
-                'Residential (Homes/Flats)',
-                'Commercial (Shops/Offices)',
-                'Mixed Use'
-              ].map<DropdownMenuItem<String>>((String value) {
-                return DropdownMenuItem<String>(
-                  value: value,
-                  child: Text(value),
-                );
-              }).toList(),
-            ),
-          ),
-        ),
         const SizedBox(height: 24),
 
-        // VAT Checkbox Card
+        // VAT Switch Card
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: const Color(0xFFFAFAFA),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFF3F4F6)),
+            color: _enableVat ? const Color(0xFFFFF0F2) : const Color(0xFFF9FAFB),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: _enableVat ? const Color(0xFFD81B60).withOpacity(0.3) : const Color(0xFFE5E7EB),
+            ),
           ),
           child: Row(
             children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: _enableVat ? const Color(0xFFD81B60).withOpacity(0.1) : const Color(0xFFE5E7EB).withOpacity(0.5),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.receipt_long,
+                  color: _enableVat ? const Color(0xFFD81B60) : const Color(0xFF6B7280),
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
-                    Text(
+                  children: [
+                    const Text(
                       'Enable External VAT Billing',
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
@@ -449,10 +446,10 @@ class _RegisterPropertyScreenState extends State<RegisterPropertyScreen> {
                         fontSize: 14,
                       ),
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
-                      'Enabling this will create a value added tax billing system for this property. Keep this disabled for inclusive value added tax billing system.',
-                      style: TextStyle(
+                      'Creates a value added tax billing system. Keep disabled for tax-inclusive pricing.',
+                      style: const TextStyle(
                         color: Color(0xFF6B7280),
                         fontSize: 12,
                       ),
@@ -460,12 +457,12 @@ class _RegisterPropertyScreenState extends State<RegisterPropertyScreen> {
                   ],
                 ),
               ),
-              Checkbox(
+              Switch(
                 value: _enableVat,
-                activeColor: const Color(0xFFF43F5E),
+                activeColor: const Color(0xFFD81B60),
                 onChanged: (value) {
                   setState(() {
-                    _enableVat = value ?? false;
+                    _enableVat = value;
                   });
                 },
               ),
@@ -476,7 +473,74 @@ class _RegisterPropertyScreenState extends State<RegisterPropertyScreen> {
     );
   }
 
-  Widget _buildInputField(String label, String hint, {int maxLines = 1}) {
+  Widget _buildClassificationCard(String classification, IconData icon, String title, String subtitle, bool isMobile) {
+    final isSelected = _propertyClassification == classification;
+    final cardContent = Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isSelected ? const Color(0xFFFFF0F2) : Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isSelected ? const Color(0xFFD81B60) : const Color(0xFFE5E7EB),
+          width: isSelected ? 2.0 : 1.0,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: isSelected ? const Color(0xFFD81B60).withOpacity(0.1) : const Color(0xFFF3F4F6),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              icon,
+              color: isSelected ? const Color(0xFFD81B60) : const Color(0xFF6B7280),
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                    color: isSelected ? const Color(0xFFD81B60) : const Color(0xFF111827),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: isSelected ? const Color(0xFFD81B60).withOpacity(0.8) : const Color(0xFF6B7280),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return isMobile
+        ? GestureDetector(
+            onTap: () => setState(() => _propertyClassification = classification),
+            child: cardContent,
+          )
+        : Expanded(
+            child: GestureDetector(
+              onTap: () => setState(() => _propertyClassification = classification),
+              child: cardContent,
+            ),
+          );
+  }
+
+  Widget _buildInputField(String label, String hint, IconData prefixIcon, TextEditingController controller, {int maxLines = 1}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -491,6 +555,7 @@ class _RegisterPropertyScreenState extends State<RegisterPropertyScreen> {
         ),
         const SizedBox(height: 8),
         TextField(
+          controller: controller,
           maxLines: maxLines,
           style: const TextStyle(
             fontSize: 14,
@@ -499,6 +564,15 @@ class _RegisterPropertyScreenState extends State<RegisterPropertyScreen> {
           ),
           decoration: InputDecoration(
             hintText: hint,
+            prefixIcon: Icon(prefixIcon, color: const Color(0xFF9CA3AF), size: 20),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Color(0xFFE5E7EB), width: 1.5),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Color(0xFFD81B60), width: 2.0),
+            ),
           ),
         ),
       ],
@@ -522,42 +596,254 @@ class _RegisterPropertyScreenState extends State<RegisterPropertyScreen> {
               ),
             ),
             ElevatedButton.icon(
-              onPressed: () {},
+              onPressed: () => _showAddUnitBottomSheet(),
               icon: const Icon(Icons.add, size: 16),
               label: const Text('Add Unit', style: TextStyle(fontSize: 12)),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFF3F4F6),
-                foregroundColor: const Color(0xFF374151),
+                backgroundColor: const Color(0xFFFFF0F2),
+                foregroundColor: const Color(0xFFD81B60),
                 elevation: 0,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               ),
             ),
           ],
         ),
         const SizedBox(height: 16),
-        // Empty State Dotted Container
-        Container(
-          height: 120,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: const Color(0xFFD1D5DB),
-              style: BorderStyle.solid, // Flutter doesn't have native dashed border without packages
-              width: 1,
-            ),
-          ),
-          child: const Center(
-            child: Text(
-              'No units added yet. Click "Add Unit" to configure spaces.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Color(0xFF6B7280),
-                fontSize: 13,
+        if (_units.isEmpty)
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              color: Colors.white,
+              border: Border.all(
+                color: const Color(0xFFE5E7EB),
+                style: BorderStyle.solid,
+                width: 1,
               ),
             ),
+            child: Column(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFFFF0F2),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.home_work_outlined,
+                    color: Color(0xFFD81B60),
+                    size: 32,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'No units configured yet',
+                  style: TextStyle(
+                    color: Color(0xFF111827),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Add units/spaces to publish individual lease rates.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Color(0xFF6B7280),
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          )
+        else
+          ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: _units.length,
+            separatorBuilder: (context, index) => const SizedBox(height: 12),
+            itemBuilder: (context, index) {
+              final unit = _units[index];
+              return Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFE5E7EB)),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFF3F4F6),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.meeting_room, color: Color(0xFF4B5563), size: 20),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            unit['name'] ?? 'Unit',
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF111827)),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Rent: Rs. ${unit['rent']}  |  Type: ${unit['type']}',
+                            style: const TextStyle(color: Color(0xFF6B7280), fontSize: 12),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.delete_outline, color: Color(0xFFEF4444)),
+                      onPressed: () {
+                        setState(() {
+                          _units.removeAt(index);
+                        });
+                      },
+                    ),
+                  ],
+                ),
+              );
+            },
           ),
-        ),
       ],
+    );
+  }
+
+  void _showAddUnitBottomSheet() {
+    final nameController = TextEditingController();
+    final rentController = TextEditingController();
+    String selectedType = 'Apartment';
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(24),
+                  topRight: Radius.circular(24),
+                ),
+              ),
+              padding: EdgeInsets.only(
+                top: 24,
+                left: 24,
+                right: 24,
+                bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Configure New Unit',
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF111827)),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                    ],
+                  ),
+                  const Divider(height: 24),
+                  TextField(
+                    controller: nameController,
+                    decoration: InputDecoration(
+                      labelText: 'Unit Name / Number',
+                      hintText: 'e.g. Flat 101, Suite B',
+                      prefixIcon: const Icon(Icons.meeting_room, size: 20),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Color(0xFFD81B60), width: 2.0),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: rentController,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: 'Expected Monthly Rent (Rs.)',
+                      hintText: 'e.g. 15000',
+                      prefixIcon: const Icon(Icons.payments_outlined, size: 20),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Color(0xFFD81B60), width: 2.0),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text('Unit Space Type', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF374151))),
+                  const SizedBox(height: 8),
+                  DropdownButtonFormField<String>(
+                    value: selectedType,
+                    decoration: InputDecoration(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                      ),
+                    ),
+                    items: ['Apartment', 'Room', 'Office', 'Shop', 'Floor']
+                        .map((type) => DropdownMenuItem(value: type, child: Text(type)))
+                        .toList(),
+                    onChanged: (val) {
+                      if (val != null) {
+                        setModalState(() {
+                          selectedType = val;
+                        });
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 24),
+                  ElevatedButton(
+                    onPressed: () {
+                      if (nameController.text.isNotEmpty && rentController.text.isNotEmpty) {
+                        setState(() {
+                          _units.add({
+                            'name': nameController.text,
+                            'rent': rentController.text,
+                            'type': selectedType,
+                          });
+                        });
+                        Navigator.pop(context);
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFD81B60),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    child: const Text('Add to Configurations', style: TextStyle(fontWeight: FontWeight.bold)),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
     );
   }
 
@@ -579,7 +865,7 @@ class _RegisterPropertyScreenState extends State<RegisterPropertyScreen> {
             icon: const Icon(Icons.save_outlined, size: 18),
             label: const Text('Save Property & Units'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFF43F5E),
+              backgroundColor: const Color(0xFFD81B60),
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -624,7 +910,7 @@ class _RegisterPropertyScreenState extends State<RegisterPropertyScreen> {
           icon: const Icon(Icons.save_outlined, size: 18),
           label: const Text('Save Property & Units'),
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFFF43F5E), // Red
+            backgroundColor: const Color(0xFFD81B60),
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

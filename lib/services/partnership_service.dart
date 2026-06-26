@@ -18,6 +18,8 @@ class PartnershipService {
     return PaginatedResponse.fromJson(response, PartnershipRequestModel.fromJson);
   }
 
+  /// GET /api/v1/
+
   /// PATCH /api/v1/partnerships/landlords/:id (approve/reject)
   static Future<String> updateStatus(String id, {
     required String status,

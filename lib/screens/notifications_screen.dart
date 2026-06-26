@@ -4,6 +4,7 @@ import '../services/notification_service.dart';
 import '../services/auth_service.dart';
 import '../models/notification_model.dart';
 import '../core/api_exception.dart';
+import '../widgets/current_date_display.dart';
 
 class NotificationsScreen extends StatefulWidget {
   final bool embedMode;
@@ -19,7 +20,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   List<NotificationModel> _notifications = [];
   bool _isLoading = true;
   String? _error;
-  int _currentPage = 1;
+  final int _currentPage = 1;
 
   @override
   void initState() {
@@ -262,27 +263,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         children: [
           const Icon(Icons.calendar_today_outlined, color: Color(0xFF6B7280), size: 20),
           const SizedBox(width: 8),
-          const Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Tuesday, June 16, 2026',
-                style: TextStyle(
-                  color: Color(0xFF111827),
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                ),
-              ),
-              Text(
-                'Ashadh 2, 2083 BS',
-                style: TextStyle(
-                  color: Color(0xFF6B7280),
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
+          const CurrentDateDisplay(),
           const Spacer(),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -342,14 +323,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Title block and action buttons
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
+        if (isMobile)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
+                children: [
                   Text(
                     'Notifications Feed',
                     style: TextStyle(
@@ -368,49 +348,50 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   ),
                 ],
               ),
-            ),
-            const SizedBox(width: 16),
-            // Actions
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: const Color(0xFFE5E7EB)),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(Icons.sync, color: Color(0xFF6B7280), size: 20),
+              const SizedBox(height: 16),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                child: Row(
+                  children: _buildActionButtons(),
                 ),
-                const SizedBox(width: 8),
-                ElevatedButton.icon(
-                  onPressed: _handleMarkAllRead,
-                  icon: const Icon(Icons.mark_email_read_outlined, size: 16),
-                  label: const Text('Mark All Read'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFE2E8F0),
-                    foregroundColor: const Color(0xFF475569),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    elevation: 0,
-                  ),
+              ),
+            ],
+          )
+        else
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Notifications Feed',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w900,
+                        color: Color(0xFF111827),
+                      ),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      'Track rent payments, contract milestones, agent activity, and commission events in real time.',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Color(0xFF6B7280),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                ElevatedButton.icon(
-                  onPressed: _handleClearAll,
-                  icon: const Icon(Icons.delete_outline, size: 16),
-                  label: const Text('Clear All'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFEF4444),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    elevation: 0,
-                  ),
-                ),
-              ],
-            )
-          ],
-        ),
+              ),
+              const SizedBox(width: 16),
+              Row(
+                children: _buildActionButtons(),
+              ),
+            ],
+          ),
         const SizedBox(height: 24),
 
         // Filter / Search bar section
@@ -452,7 +433,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             padding: const EdgeInsets.all(48),
             child: Column(
               children: [
-                Icon(Icons.error_outline, color: Color(0xFFEF4444), size: 48),
+                const Icon(Icons.error_outline, color: Color(0xFFEF4444), size: 48),
                 const SizedBox(height: 16),
                 Text(_error!, style: const TextStyle(color: Color(0xFF6B7280))),
                 const SizedBox(height: 16),
@@ -471,7 +452,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         else
           ..._notifications.map((n) => Padding(
             padding: const EdgeInsets.only(bottom: 16),
-            child: _buildNotificationCard(n),
+            child: _buildNotificationCard(n, isMobile),
           )),
 
         if (!_isLoading && _notifications.isNotEmpty)
@@ -483,6 +464,45 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           ),
       ],
     );
+  }
+
+  List<Widget> _buildActionButtons() {
+    return [
+      Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          border: Border.all(color: const Color(0xFFE5E7EB)),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: const Icon(Icons.sync, color: Color(0xFF6B7280), size: 20),
+      ),
+      const SizedBox(width: 8),
+      ElevatedButton.icon(
+        onPressed: _handleMarkAllRead,
+        icon: const Icon(Icons.mark_email_read_outlined, size: 16),
+        label: const Text('Mark All Read'),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: const Color(0xFFE2E8F0),
+          foregroundColor: const Color(0xFF475569),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          elevation: 0,
+        ),
+      ),
+      const SizedBox(width: 8),
+      ElevatedButton.icon(
+        onPressed: _handleClearAll,
+        icon: const Icon(Icons.delete_outline, size: 16),
+        label: const Text('Clear All'),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: const Color(0xFFEF4444),
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          elevation: 0,
+        ),
+      ),
+    ];
   }
 
   Widget _buildSearchBar() {
@@ -537,7 +557,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }).toList();
   }
 
-  Widget _buildNotificationCard(NotificationModel notification) {
+  Widget _buildNotificationCard(NotificationModel notification, bool isMobile) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -561,45 +581,89 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          notification.title ?? 'Notification',
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF111827),
+                if (isMobile)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              notification.title ?? 'Notification',
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF111827),
+                              ),
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF1F5F9),
-                            borderRadius: BorderRadius.circular(6),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF1F5F9),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              notification.typeLabel,
+                              style: const TextStyle(color: Color(0xFF64748B), fontSize: 9, fontWeight: FontWeight.bold),
+                            ),
                           ),
-                          child: Text(
-                            notification.typeLabel,
-                            style: const TextStyle(color: Color(0xFF64748B), fontSize: 9, fontWeight: FontWeight.bold),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          const Icon(Icons.access_time, color: Color(0xFF9CA3AF), size: 12),
+                          const SizedBox(width: 4),
+                          Text(
+                            notification.formattedDate,
+                            style: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 11),
                           ),
-                        ),
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        const Icon(Icons.access_time, color: Color(0xFF9CA3AF), size: 14),
-                        const SizedBox(width: 4),
-                        Text(
-                          notification.formattedDate,
-                          style: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 11),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                        ],
+                      ),
+                    ],
+                  )
+                else
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            notification.title ?? 'Notification',
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF111827),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF1F5F9),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              notification.typeLabel,
+                              style: const TextStyle(color: Color(0xFF64748B), fontSize: 9, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Row(
+                        children: [
+                          const Icon(Icons.access_time, color: Color(0xFF9CA3AF), size: 14),
+                          const SizedBox(width: 4),
+                          Text(
+                            notification.formattedDate,
+                            style: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 11),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 const SizedBox(height: 8),
                 Text(
                   notification.message ?? '',

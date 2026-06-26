@@ -3,6 +3,7 @@ import '../services/subscription_service.dart';
 import '../models/subscription_model.dart';
 import '../core/api_exception.dart';
 import '../services/auth_service.dart';
+import '../widgets/current_date_display.dart';
 
 class SubscriptionScreen extends StatefulWidget {
   final bool embedMode;
@@ -245,27 +246,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         children: [
           const Icon(Icons.calendar_today_outlined, color: Color(0xFF6B7280), size: 20),
           const SizedBox(width: 8),
-          const Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Tuesday, June 16, 2026',
-                style: TextStyle(
-                  color: Color(0xFF111827),
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                ),
-              ),
-              Text(
-                'Ashadh 2, 2083 BS',
-                style: TextStyle(
-                  color: Color(0xFF6B7280),
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
+          const CurrentDateDisplay(),
           const Spacer(),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -321,6 +302,26 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   }
 
   Widget _buildMainContent(bool isDesktop, bool isTablet, bool isMobile, BuildContext context) {
+    if (_isLoading) {
+      return const Center(child: Padding(padding: EdgeInsets.all(40.0), child: CircularProgressIndicator(color: Color(0xFFD81B60))));
+    }
+
+    if (_error != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(40.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(_error!, style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold), textAlign: TextAlign.center),
+              const SizedBox(height: 16),
+              ElevatedButton(onPressed: _loadSubscriptionData, child: const Text('Retry')),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -347,7 +348,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         if (isMobile)
           Column(
             children: [
-              _buildQuarterlyPlanBanner(isMobile),
+              _buildActivePlanBanner(isMobile),
               const SizedBox(height: 24),
               _buildUpcomingPlanQueue(),
             ],
@@ -356,7 +357,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: _buildQuarterlyPlanBanner(isMobile)),
+              Expanded(child: _buildActivePlanBanner(isMobile)),
               const SizedBox(width: 24),
               Expanded(child: _buildUpcomingPlanQueue()),
             ],
@@ -388,7 +389,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     );
   }
 
-  Widget _buildQuarterlyPlanBanner(bool isMobile) {
+  Widget _buildActivePlanBanner(bool isMobile) {
     final planName = _status?.planName ?? 'No Active Plan';
     final isActive = _status?.isActive ?? false;
     final validUntil = _status?.endDate ?? 'N/A';
@@ -397,7 +398,11 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: const Color(0xFF171B26),
+        gradient: const LinearGradient(
+          colors: [Color(0xFFD81B60), Color(0xFFAD1457)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -476,24 +481,29 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             ],
           ),
           const SizedBox(height: 8),
-          Stack(
-            children: [
-              Container(
-                height: 6,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF374151),
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              ),
-              Container(
-                height: 6,
-                width: MediaQuery.of(context).size.width * 0.4,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF6366F1),
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              ),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final progress = _status?.usageProgress ?? 0.0;
+              return Stack(
+                children: [
+                  Container(
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF374151),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                  Container(
+                    height: 6,
+                    width: constraints.maxWidth * progress,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF6366F1),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ],
       ),
@@ -653,9 +663,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
               elevation: 0,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            child: Row(
+            child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: const [
+              children: [
                 Text('Select Plan', style: TextStyle(fontWeight: FontWeight.bold)),
                 SizedBox(width: 8),
                 Icon(Icons.arrow_forward, size: 16),

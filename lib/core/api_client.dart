@@ -53,7 +53,7 @@ class ApiClient {
   // ── Response processing ──────────────────────────────────────────────────
 
   Map<String, dynamic> _processResponse(http.Response response) {
-    final Map<String, dynamic> body;
+    Map<String, dynamic> body;
     try {
       body = json.decode(response.body) as Map<String, dynamic>;
     } catch (_) {
